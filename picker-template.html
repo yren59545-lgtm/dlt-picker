@@ -1,0 +1,749 @@
+<title>大乐透选号器</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+/* Layout: one 760px column of four tool panels separated by hairlines; tickets are the only "cards"; balls carry the domain colors (前区红、后区蓝). */
+:root{
+  --bg:#f4f5f8; --surface:#ffffff; --fg:#161a21; --muted:#626a79; --line:#dde1e8; --chip:#eceef3;
+  --red:#d3322e; --blue:#2a5fc0; --on-ball:#ffffff; --accent:#d3322e; --accent-soft:#fbe9e8;
+  --good:#1e7a3b; --warn:#a85f08; --bad:#b32424; --hot:#b4480c; --cold:#0f6d88;
+  --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --font-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --font-display:"Noto Serif SC","Songti SC","SimSun",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --surface:#171b22; --fg:#e8ebf0; --muted:#98a1b0; --line:#2a303a; --chip:#20262f;
+    --red:#e3524d; --blue:#5f8fe6; --on-ball:#ffffff; --accent:#e3524d; --accent-soft:#3a1f1e;
+    --good:#4fc772; --warn:#e5a54b; --bad:#f07070; --hot:#f0a264; --cold:#63c3dc; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#171b22; --fg:#e8ebf0; --muted:#98a1b0; --line:#2a303a; --chip:#20262f;
+  --red:#e3524d; --blue:#5f8fe6; --on-ball:#ffffff; --accent:#e3524d; --accent-soft:#3a1f1e;
+  --good:#4fc772; --warn:#e5a54b; --bad:#f07070; --hot:#f0a264; --cold:#63c3dc; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:36px}
+h1{font-family:var(--font-display);font-size:30px;line-height:1.2;margin:0 0 6px;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:18px;margin:0 0 4px;text-wrap:balance}
+p{margin:0}
+.lede{color:var(--muted);max-width:40em}
+.stamp{font:500 12px/1.5 var(--font-num);color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 16px}
+section{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:14px}
+.sub{color:var(--muted);max-width:44em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--surface)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 16px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,.seg button:focus-visible,.pick:focus-visible,.copy:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.tickets{display:grid;gap:10px}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.ticket .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.balls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ball{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:600 15px var(--font-num);color:var(--on-ball);background:var(--red);font-variant-numeric:tabular-nums}
+.ball.b{background:var(--blue)}
+.ball.s{width:26px;height:26px;font-size:12px}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.idx{display:grid;gap:2px;justify-items:end;min-width:120px}
+.idx .v{font:600 20px/1.1 var(--font-num);font-variant-numeric:tabular-nums}
+.idx .l{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--chip);color:var(--fg)}
+.tag.good{color:var(--good)} .tag.warn{color:var(--warn)} .tag.bad{color:var(--bad)} .tag.dim{color:var(--muted)}
+.copy{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px}
+.copy:hover{background:var(--chip);color:var(--fg)}
+.grid35{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%}
+.grid12{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+.pick{height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 14px var(--font-num);cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.pick[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on-ball)}
+.grid12 .pick[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.pickwrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-start}
+.pickwrap>div{min-width:0} .pickwrap>div:first-child{flex:0 1 330px} .pickwrap>div:last-child{flex:0 1 282px}
+.pickwrap h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.verdict .head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline}
+.verdict .big{font:600 28px/1 var(--font-num);font-variant-numeric:tabular-nums}
+.meter{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--good),var(--chip) 45%,var(--chip) 55%,var(--bad));opacity:.9}
+.meter i{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--fg);border:3px solid var(--surface);transform:translateX(-50%);box-shadow:0 0 0 1px var(--line)}
+.meter-l{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+ul.why{margin:0;padding-left:18px;display:grid;gap:3px}
+ul.why li span{font:500 13px var(--font-num);color:var(--muted);margin-left:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.04em}
+td.num{font:500 14px var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscroll{overflow-x:auto}
+.tscroll table{min-width:560px}
+#sched-table td.act{white-space:nowrap} #sched-table tr.past{opacity:.55}
+@media (max-width:600px){
+  #sched-table{min-width:0} #sched-table thead{display:none} #sched-table,#sched-table tbody{display:block}
+  #sched-table tr{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  #sched-table td{display:block;border:0;padding:0}
+  #sched-table td:nth-child(1){grid-column:1;grid-row:1;font-weight:600}
+  #sched-table td:nth-child(2){grid-column:2/-1;grid-row:1}
+  #sched-table td:nth-child(3){grid-column:1/-1;grid-row:2}
+  #sched-table td:nth-child(4){grid-column:1/3;grid-row:3}
+  #sched-table td.act{grid-column:3;grid-row:3;text-align:right}
+  #sched-table td.num br{display:none} #sched-table td.num .tag{margin-left:8px}
+}
+.base{background:var(--accent-soft)}
+.chartwrap{position:relative;overflow-x:auto}
+.chartwrap svg{display:block;min-width:720px;width:100%;height:auto}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-120%);display:none}
+textarea{width:100%;min-height:88px;font:500 13px/1.5 var(--font-num);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);resize:vertical}
+.note{font-size:13px;color:var(--muted)}
+.foot{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted);display:grid;gap:6px}
+.kbd{font:500 12px var(--font-num);background:var(--chip);padding:1px 5px;border-radius:4px}
+@media (max-width:480px){ .ticket{grid-template-columns:1fr} .idx{justify-items:start} h1{font-size:26px} }
+@media (prefers-reduced-motion:no-preference){ .ball{transition:transform .15s} .ticket:hover .ball{transform:translateY(-1px)} }
+.dv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dv-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start;min-width:0}
+.dv-card h3{margin:0;font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.04em}
+#dv-mine{display:grid;gap:8px}
+.dv-links{display:flex;flex-wrap:wrap;gap:4px;margin-left:-6px}
+.ball.miss{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+input[type="text"]{font:500 14px var(--font-num);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0;flex:1 1 220px;max-width:320px}
+input[type="text"]:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#rule-table tr.sel td:first-child{font-weight:600}
+.dv-entry{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:14px}
+@media (max-width:600px){ .dv-grid{grid-template-columns:1fr} }
+@media (max-width:480px){ .ticket .balls{gap:5px} .ticket .ball{width:30px;height:30px;font-size:13px} .ticket .sep{margin:0 2px} }
+/* 冷热对照: a 热/温/冷 label under each ball (the word carries the meaning, the color only helps), a four-line comparison, a collapsed table */
+#rule-seg{flex-wrap:wrap;border-radius:20px}
+.bw{display:inline-grid;justify-items:center;gap:2px}
+.hc{font:600 11px/1.2 var(--font-body);color:var(--muted)}
+.hc.k2{color:var(--hot)} .hc.k0{color:var(--cold)}
+.balls.hcrow{align-items:flex-start}
+.ticket .balls.hcrow .sep{margin-top:4px}
+.hc-list{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14px}
+.hc-list dt{color:var(--muted);white-space:nowrap} .hc-list dd{margin:0;min-width:0}
+.hc-more summary{cursor:pointer;font-size:13px;color:var(--muted);width:fit-content;border-radius:6px}
+.hc-more summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hc-more[open] summary{margin-bottom:8px}
+.hc-tab th{padding-top:14px} .hc-tab td:first-child{width:1%;vertical-align:top;padding-top:11px}
+.hc-tab .hc{font-size:13px;white-space:nowrap}
+.hchips{display:flex;flex-wrap:wrap;gap:4px}
+.hchip{display:inline-flex;align-items:baseline;gap:4px;font:500 13px var(--font-num);font-variant-numeric:tabular-nums;background:var(--chip);border-radius:6px;padding:1px 6px}
+.hchip small{font-size:11px;color:var(--muted)}
+@media (max-width:480px){ #rule-seg button{padding:6px 10px} .ticket .balls.hcrow .sep{margin-top:2px} .hc-list{grid-template-columns:1fr;gap:2px} .hc-list dd{margin-bottom:6px} }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>大乐透选号器</h1>
+    <p class="lede">它不预测号码。两千多期的数据已经证明，没有任何方法能预测下一期。它做的是另一件事：根据哪些号、哪些组合最多人买，帮你挑一组<strong>少和别人撞车</strong>的号。中奖概率不会变，但中奖时分奖金的人会更少。</p>
+    <div class="stamp"><span id="stamp-range">数据：—</span><span>每注中头奖概率 1 / 21,425,712，和选什么号无关</span><span id="cloud-note"></span></div>
+  </header>
+
+  <section id="derive">
+    <div>
+      <h2>按上期推算下一期</h2>
+      <p class="sub">把上一期的开奖号和你上一期买的号放在一起比，推出下一期的号。默认的推法是“冷热对照”：数一数两组号里热号、温号、冷号各有几个，下一期照开奖号的冷热结构配一组新号，每一期都这样做一遍。同样的输入永远算出同样的结果。先说清楚：每期开奖和上一期没有关系，冷热号也一样，每种推法的真实命中率都列在下面，和随机没有差别。它能做的，是把补进来的号尽量挑少人买的。</p>
+    </div>
+    <div class="dv-grid">
+      <div class="dv-card" id="dv-last"></div>
+      <div class="dv-card"><div id="dv-mine"></div><p class="dv-links"><button type="button" class="copy" id="dv-edit">改成我实际买的号</button><button type="button" class="copy" id="dv-own-reset" hidden>恢复默认</button></p></div>
+    </div>
+    <div class="row" id="dv-edit-row" hidden>
+      <input type="text" id="mine-input" inputmode="numeric" autocomplete="off" aria-label="我上一期实际买的号" placeholder="01 26 31 34 35 + 02 03 08">
+      <button type="button" class="btn" id="mine-save">保存</button><span class="note" id="mine-note"></span>
+    </div>
+    <div class="row">
+      <div class="seg" id="rule-seg" role="group" aria-label="推法">
+        <button type="button" id="rule-hot" aria-pressed="true">冷热对照</button>
+        <button type="button" id="rule-keep" aria-pressed="false">留中换错</button>
+        <button type="button" id="rule-avoid" aria-pressed="false">避开上期</button>
+        <button type="button" id="rule-follow" aria-pressed="false">跟上期</button>
+        <button type="button" id="rule-stay" aria-pressed="false">守号</button>
+      </div>
+      <div class="seg" role="group" aria-label="推算出的玩法">
+        <button type="button" id="dv-nb2" aria-pressed="false">5+2</button>
+        <button type="button" id="dv-nb3" aria-pressed="true">5+3</button>
+      </div>
+    </div>
+    <p class="note" id="rule-desc"></p>
+    <div class="dv-card" id="dv-hc" hidden></div>
+    <div class="tickets" id="dv-next"></div>
+    <table id="rule-table">
+      <thead><tr><th>推法</th><th>历史命中率</th><th>和随机比</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="rule-note"></p>
+    <div class="dv-entry">
+      <label for="win-input" id="win-label" class="note"></label>
+      <div class="row"><input type="text" id="win-input" inputmode="numeric" autocomplete="off" placeholder="03 11 19 27 34 05 09"><button type="button" class="btn primary" id="win-save">录入并推算</button><span class="note" id="win-note"></span></div>
+    </div>
+  </section>
+
+  <section id="sched">
+    <div>
+      <h2>每期一组 5+3</h2>
+      <p class="sub">按开奖日程（每周一、三、六晚 21:25）列出接下来的每一期。第一行是马上要开的那一期，号码就是上面“按上期推算下一期”算出的那组，两处永远一样；在上面换推法，或者改 5+2、5+3，这一行跟着变。后面各期是暂定的号，用“少撞号”模式生成，5+3 复式相当于 3 注、6 元；等前一期开奖并录入之后，它会换成推算出的那组。春节、国庆休市会让期号顺延，以体彩公告为准。暂定号只保存在这台设备的浏览器里：刷新不会变，点“换一组”才换。</p>
+    </div>
+    <div class="tscroll"><table id="sched-table">
+      <thead><tr><th>期号</th><th>开奖日</th><th>号码</th><th>撞号指数</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="row"><button type="button" class="btn" id="sched-more">再显示 10 期</button><button type="button" class="btn" id="sched-copy">复制全部号码</button><span class="note" id="sched-note"></span></div>
+  </section>
+
+  <section id="gen">
+    <div>
+      <h2>出一组号</h2>
+      <p class="sub">“少撞号”模式在随机组合里只保留撞号指数最低的四分之一；“纯随机”就是机选。5+3 复式是前区 5 个加后区 3 个，相当于 3 注（6 元），指数取三注的平均。两种模式的中奖概率完全相同。</p>
+    </div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="玩法">
+        <button type="button" id="play-2" aria-pressed="true">5+2 单式</button>
+        <button type="button" id="play-3" aria-pressed="false">5+3 复式</button>
+      </div>
+      <div class="seg" role="group" aria-label="选号模式">
+        <button type="button" id="mode-low" aria-pressed="true">少撞号</button>
+        <button type="button" id="mode-rand" aria-pressed="false">纯随机</button>
+      </div>
+      <label for="count" class="note">注数</label>
+      <select id="count"><option>1</option><option selected>5</option><option>10</option></select>
+      <button type="button" class="btn primary" id="go">再出一批</button>
+    </div>
+    <div class="tickets" id="tickets"></div>
+  </section>
+
+  <section id="check">
+    <div>
+      <h2>查我的号</h2>
+      <p class="sub">点选前区 5 个、后区 2 个，看看这组号大概有多少人和你一起买；后区选 3 个就按 5+3 复式计算。下面预填的是 2011 年 9 月 19 日那期的开奖号，它中出了 65 注一等奖，每注只分到 69 万。</p>
+    </div>
+    <div class="pickwrap">
+      <div><h3>前区 · 选 5 个</h3><div class="grid35" id="g35"></div></div>
+      <div><h3>后区 · 选 2 或 3 个</h3><div class="grid12" id="g12"></div><p class="note" style="margin-top:10px"><button type="button" class="btn" id="clear">清空</button></p></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <section id="pop">
+    <div>
+      <h2>大家都在买什么号</h2>
+      <p class="sub">用每期“二等奖中奖注数 ÷ 销售额”反推出来的号码受欢迎程度。柱子向上是比平均多人买，向下是少人买。29 号既是历史上开出最多的号，也是最多人买的号。</p>
+    </div>
+    <div class="chartwrap" id="chartwrap"><div class="tip" id="tip"></div></div>
+    <p class="note" id="pop-note"></p>
+  </section>
+
+  <section id="pred">
+    <div>
+      <h2>“预测”模式：它们下一期会选什么，以及它们的真实命中率</h2>
+      <p class="sub">每种策略每期选 5 个前区号，用 2013 年 8 月之后的全部开奖回测“这 5 个号里平均有多少比例真的开出”。随机选 5 个号的命中率是 1/7 = 14.29%。</p>
+    </div>
+    <div class="tscroll"><table id="strat">
+      <thead><tr><th>策略</th><th>下一期它会选</th><th>历史命中率</th><th>和随机比</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note" id="pred-note"></p>
+  </section>
+
+  <section id="update">
+    <div>
+      <h2>补充新开奖</h2>
+      <p class="sub">每周一、三、六开奖后，定时任务会把新开奖自动更新进来：在线版打开就是最新的，离线版的文件会被重新生成。现在的数据截至 <span id="last-draw">—</span>。定时任务没跑到的时候，可以在这里手动补充。每行一期：期号、日期、前区 5 个、后区 2 个，用空格分开，例如 <span class="kbd" id="extra-example">26131 2026-11-16 03 11 19 27 34 05 09</span>。手动补充的数据只保存在这台设备的浏览器里。</p>
+    </div>
+    <textarea id="extra" placeholder="26125 2026-11-02 03 11 19 27 34 05 09"></textarea>
+    <div class="row"><button type="button" class="btn primary" id="add">加入并重算</button><button type="button" class="btn" id="reset">清除补充的数据</button><span class="note" id="extra-note"></span></div>
+  </section>
+
+  <footer class="foot">
+    <p>撞号指数的算法：对 2007–2026 年每期的“二等奖注数 ÷ 销售额”（按年归一）做回归，得到 35 个前区号、12 个后区号和几种组合特征（连号、三连号、同尾、全在 1–12）的受欢迎程度，再把一组号的各项相加。指数 1.0 等于随机组合的中位数；回归只能解释一部分差异，所以它是“大概多少人买”，不是精确值。</p>
+    <p>热号、冷号、遗漏、重号等策略的回测，以及 2013 年 8 月前后号码分布的变化，都在《大乐透开奖规律分析报告》里。本页不构成购彩建议；彩票的长期期望收益为负。</p>
+  </footer>
+</div>
+
+<script>
+const EMBED = __EMBED_JSON__;
+/*CORE-START*/
+const FC = EMBED.front, BC = EMBED.back, PAT = EMBED.pattern, MED = EMBED.fit.median_norm;
+function patternFeats(f, b){
+  const d = []; for (let i = 1; i < 5; i++) d.push(f[i] - f[i-1]);
+  const n_consec = d.filter(x => x === 1).length;
+  let run = 1, best = 1; for (const x of d){ run = x === 1 ? run + 1 : 1; if (run > best) best = run; }
+  const ends = f.map(x => x % 10); let mx = 0; for (const e of new Set(ends)){ const c = ends.filter(x => x === e).length; if (c > mx) mx = c; }
+  return { n_consec, run3: best >= 3 ? 1 : 0, span_le10: (f[4] - f[0] <= 10) ? 1 : 0, all_le12: f[4] <= 12 ? 1 : 0,
+           ap5: (new Set(d).size === 1 && d[0] >= 2) ? 1 : 0, same_end3: mx >= 3 ? 1 : 0, b_consec: (b[1] - b[0] === 1) ? 1 : 0 };
+}
+function logIndex(f, b){
+  let s = 0; for (const n of f) s += FC[n-1]; for (const n of b) s += BC[n-1];
+  const p = patternFeats(f, b); for (const k in PAT) s += PAT[k] * p[k]; return s;
+}
+function crowdIndex(f, b){ return Math.exp(logIndex(f, b)) / MED; }
+function sample(n, k, rnd = Math.random){ const a = []; while (a.length < k){ const v = 1 + Math.floor(rnd() * n); if (!a.includes(v)) a.push(v); } return a.sort((x, y) => x - y); }
+function randomCombo(nb = 2, rnd = Math.random){ return { f: sample(35, 5, rnd), b: sample(12, nb, rnd) }; }
+// 5+3 复式 = 后区三个号两两组合成 3 注；它的撞号指数取 3 注的平均
+function pairsOf(b){ if (b.length <= 2) return [b]; const out = []; for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) out.push([b[i], b[j]]); return out; }
+function comboIndex(f, b){ const ps = pairsOf(b); let s = 0; for (const q of ps) s += crowdIndex(f, q); return s / ps.length; }
+// seeded generator (mulberry32) + FNV-1a hash: the same issue gets the same set on the same device
+function hash32(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a){ return function(){ a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// draw calendar: every Monday, Wednesday and Saturday; issue numbers restart at 001 each year (holiday breaks shift them; the page says so)
+function nextDraws(lastIssue, lastDate, n){
+  const out = []; const [y, m, d] = lastDate.split("-").map(Number); let t = Date.UTC(y, m - 1, d); let prevYY = lastIssue.slice(0, 2), seq = parseInt(lastIssue.slice(2), 10);
+  while (out.length < n){ t += 86400000; const dt = new Date(t), wd = dt.getUTCDay(); if (wd !== 1 && wd !== 3 && wd !== 6) continue;
+    const yy = String(dt.getUTCFullYear()).slice(2); seq = yy === prevYY ? seq + 1 : 1; prevYY = yy;
+    out.push({ issue: yy + String(seq).padStart(3, "0"), date: dt.toISOString().slice(0, 10), wd }); }
+  return out;
+}
+function lowCrowdPick(nb, thr, rnd = Math.random){ for (let i = 0; i < 3000; i++){ const c = randomCombo(nb, rnd); if (comboIndex(c.f, c.b) <= thr) return c; } return randomCombo(nb, rnd); }
+const PCT = (x) => (Math.exp(x) - 1) * 100;
+function breakdown(f, b){
+  const items = [];
+  for (const n of f) items.push({ label: `${String(n).padStart(2,"0")} 号`, pct: PCT(FC[n-1]) });
+  for (const n of b) items.push({ label: `后区 ${String(n).padStart(2,"0")}`, pct: PCT(BC[n-1]) });
+  const p = patternFeats(f, b.slice(0, 2));
+  const names = { n_consec: "连号", run3: "三个以上连号", span_le10: "五个号挤在 10 以内", all_le12: "五个号全在 1–12", same_end3: "三个同尾号" };
+  for (const k in names){ if (p[k]) items.push({ label: k === "n_consec" ? `${p[k]} 组连号` : names[k], pct: PCT(PAT[k] * p[k]) }); }
+  const kc = pairsOf(b).filter(q => q[1] - q[0] === 1).length;
+  if (kc) items.push({ label: b.length > 2 ? `后区连号（3 注里有 ${kc} 注）` : "后区连号", pct: PCT(PAT.b_consec) });
+  if (f[4] <= 31) items.push({ label: "五个号全在 1–31（生日号范围）", pct: null });
+  return items.sort((a, c) => Math.abs(c.pct ?? 0) - Math.abs(a.pct ?? 0));
+}
+function wilson(k, n){ const z = 1.96, p = k / n, d = 1 + z*z/n, c = (p + z*z/(2*n)) / d, h = z * Math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d; return [c - h, c + h]; }
+function strategyReport(draws){
+  let ms = draws.findIndex(d => d[0] === "13100"); if (ms < 0) ms = 0;
+  const D = draws.slice(ms), N = D.length, sets = D.map(d => d.slice(2, 7));
+  const hitIn = (set, pick) => pick.filter(n => set.includes(n)).length;
+  const nums = [...Array(35).keys()].map(i => i + 1);
+  const orderBy = (c) => nums.slice().sort((a, b) => (c[b-1] - c[a-1]) || (a - b));
+  const rows = [];
+  for (const W of [10, 30, 50, 100]){
+    const cnt = new Array(35).fill(0); let hh = 0, hc = 0, tr = 0, nextHot = null, nextCold = null;
+    for (let t = 0; t <= N; t++){
+      if (t >= W){ const o = orderBy(cnt), hot = o.slice(0, 5), cold = o.slice(-5).sort((a, b) => a - b);
+        if (t < N){ hh += hitIn(sets[t], hot); hc += hitIn(sets[t], cold); tr += 5; } else { nextHot = hot.sort((a, b) => a - b); nextCold = cold; } }
+      if (t < N){ for (const n of sets[t]) cnt[n-1]++; if (t - W >= 0) for (const n of sets[t-W]) cnt[n-1]--; }
+    }
+    rows.push({ name: `近 ${W} 期最热的 5 个号`, pick: nextHot, hits: hh, trials: tr });
+    rows.push({ name: `近 ${W} 期最冷的 5 个号`, pick: nextCold, hits: hc, trials: tr });
+  }
+  const run = new Array(35).fill(0); let ho = 0, tro = 0, nextOver = null;
+  for (let t = 0; t <= N; t++){
+    if (t >= 100){ const o = nums.slice().sort((a, b) => (run[b-1] - run[a-1]) || (a - b)).slice(0, 5);
+      if (t < N){ ho += hitIn(sets[t], o); tro += 5; } else nextOver = o.sort((a, b) => a - b); }
+    if (t < N){ for (let n = 1; n <= 35; n++) run[n-1] = sets[t].includes(n) ? 0 : run[n-1] + 1; }
+  }
+  rows.push({ name: "当前遗漏最久的 5 个号", pick: nextOver, hits: ho, trials: tro });
+  let hr = 0; for (let t = 1; t < N; t++) hr += hitIn(sets[t], sets[t-1]);
+  rows.push({ name: "照抄上一期的 5 个号", pick: sets[N-1].slice(), hits: hr, trials: 5 * (N - 1) });
+  const old = [29, 30, 32, 33, 35]; let hol = 0; for (let t = 0; t < N; t++) hol += hitIn(sets[t], old);
+  rows.push({ name: "2007–2013 年的热号", pick: old, hits: hol, trials: 5 * N });
+  return { rows, N, from: D[0], to: D[N-1] };
+}
+const DISTS = {};
+function dist(nb){ if (!DISTS[nb]){ const rnd = mulberry32(20260101 + nb); const a = []; for (let i = 0; i < 20000; i++){ const c = randomCombo(nb, rnd); a.push(comboIndex(c.f, c.b)); } a.sort((x, y) => x - y); DISTS[nb] = a; } return DISTS[nb]; }
+function q25(nb){ const D = dist(nb); return D[Math.floor(D.length * 0.25)]; }
+function percentile(v, nb = 2){ const D = dist(nb); let lo = 0, hi = D.length; while (lo < hi){ const m = (lo + hi) >> 1; if (D[m] < v) lo = m + 1; else hi = m; } return lo / D.length; }
+// ---- 按上期推算：五种推法。每种都是确定性的：同样的上期开奖号 + 同样的上期选号（冷热对照还要加上同样的历史开奖）→ 同样的结果 ----
+const RULES = {
+  hot:    { name: "冷热对照", desc: "把上期开奖号和你上期的号按冷热号比一比，下一期照上期开奖号的冷热结构来配。号码每期全部重新挑，上期用过的不再用，尽量挑少人买的。" },
+  keep:   { name: "留中换错", desc: "上期中了的号留下，没中的换掉；补进来的号尽量挑少人买的。" },
+  avoid:  { name: "避开上期", desc: "上期开出的号和你上期买的号都不要，全部换新。" },
+  follow: { name: "跟上期", desc: "带上上期开出的 2 个前区号和 1 个后区号，其余换新。" },
+  stay:   { name: "守号", desc: "和你上期买的号一模一样，一个不换。" },
+};
+function range1(n){ const a = []; for (let i = 1; i <= n; i++) a.push(i); return a; }
+function takeSome(arr, k, rnd){ const a = arr.slice(), out = []; while (out.length < k && a.length) out.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return out; }
+// ---- 冷热对照：最近 HC_N 期里出现次数的排名分三档 ----
+const HC_N = 30, HC_NAME = ["冷", "温", "热"];
+// classes from the HC_N draws before index `end` (draw `end` itself is not looked at): 2 = hot, 1 = warm, 0 = cold.
+// numbers are ranked by how often they came up, ties broken by the more recent appearance; front 12 / 11 / 12, back 4 / 4 / 4
+function hotClasses(draws, end){
+  const s = Math.max(0, end - HC_N), cf = new Array(36).fill(0), cb = new Array(13).fill(0), lf = new Array(36).fill(-1), lb = new Array(13).fill(-1);
+  for (let i = s; i < end; i++){ const d = draws[i]; for (let j = 2; j < 7; j++){ cf[d[j]]++; lf[d[j]] = i; } for (let j = 7; j < 9; j++){ cb[d[j]]++; lb[d[j]] = i; } }
+  const order = (n, c, l) => range1(n).sort((x, y) => (c[y] - c[x]) || (l[y] - l[x]) || (x - y));
+  const rf = order(35, cf, lf), rb = order(12, cb, lb), f = new Array(36).fill(0), b = new Array(13).fill(0);
+  rf.forEach((v, i) => { f[v] = i < 12 ? 2 : i < 23 ? 1 : 0; }); rb.forEach((v, i) => { b[v] = i < 4 ? 2 : i < 8 ? 1 : 0; });
+  return { f, b, cf, cb, rf, rb, n: end - s };
+}
+function hcCount(arr, cls){ const c = [0, 0, 0]; for (const v of arr) c[cls[v]]++; return c; }
+// the check on the premise: of the front numbers that came up in the modern era, what share was hot / warm / cold beforehand
+function hotShare(draws){
+  let ms = draws.findIndex(d => d[0] === "13100"); if (ms < 0) ms = 0; ms = Math.max(ms, HC_N);
+  const c = [0, 0, 0]; let n = 0;
+  for (let i = ms; i < draws.length; i++){ const k = hotClasses(draws, i).f; for (let j = 2; j < 7; j++){ c[k[draws[i][j]]]++; n++; } }
+  return { share: c.map(v => v / n), n, T: draws.length - ms, from: draws[ms], to: draws[draws.length - 1] };
+}
+// W = last winning numbers {f:[5], b:[2]}, M = what was bought for that draw {f:[5], b:[2 or 3]}, nb = back numbers wanted (2 or 3);
+// hc = { pre, cur }: the hot/cold classes as they stood before that draw and as they stand now (rule "hot" only)
+function derivePick(rule, W, M, nb, hc){
+  const asc = (x, y) => x - y;
+  if (rule === "stay" && M.b.length === nb) return { f: M.f.slice().sort(asc), b: M.b.slice().sort(asc) };
+  const rnd = mulberry32(hash32(`derive:${rule === "hot" ? "hot2" : rule}:${W.f.join(",")}|${W.b.join(",")}|${M.f.join(",")}|${M.b.join(",")}|${nb}`));
+  const all35 = range1(35), all12 = range1(12);
+  // 冷热对照: the next set copies the hot/warm/cold make-up of the last winning numbers (as it was before that draw).
+  // Every number is picked afresh from the right class and last time's numbers are not reused (only a back class can run short; then they may be).
+  const tf = rule === "hot" ? hcCount(W.f, hc.pre.f) : null, tb = rule === "hot" ? hcCount(W.b, hc.pre.b) : null;
+  const cand = () => {
+    if (rule === "hot"){
+      const f = [], b = [];
+      for (let k = 0; k < 3; k++){
+        f.push(...takeSome(all35.filter(n => hc.cur.f[n] === k && !M.f.includes(n)), tf[k], rnd));
+        let pb = all12.filter(n => hc.cur.b[n] === k && !M.b.includes(n)); if (pb.length < tb[k]) pb = all12.filter(n => hc.cur.b[n] === k);
+        b.push(...takeSome(pb, tb[k], rnd));
+      }
+      // 5+3: the winning numbers only fix two back numbers; the third may come from any class
+      if (nb === 3){ let rest = all12.filter(n => !b.includes(n) && !M.b.includes(n)); if (!rest.length) rest = all12.filter(n => !b.includes(n)); b.push(...takeSome(rest, 1, rnd)); }
+      return { f: f.sort(asc), b: b.sort(asc) };
+    }
+    let kf = [], kb = [], pf, pb;
+    if (rule === "keep"){ kf = M.f.filter(n => W.f.includes(n)); kb = M.b.filter(n => W.b.includes(n)); pf = all35.filter(n => !M.f.includes(n)); pb = all12.filter(n => !M.b.includes(n)); }
+    else if (rule === "avoid"){ pf = all35.filter(n => !W.f.includes(n) && !M.f.includes(n)); pb = all12.filter(n => !W.b.includes(n) && !M.b.includes(n)); }
+    else if (rule === "follow"){ kf = takeSome(W.f, 2, rnd); kb = takeSome(W.b, 1, rnd); pf = all35.filter(n => !W.f.includes(n)); pb = all12.filter(n => !W.b.includes(n)); }
+    else { kf = M.f.slice(); kb = M.b.slice(); pf = all35.filter(n => !M.f.includes(n)); pb = all12.filter(n => !M.b.includes(n)); }
+    if (kb.length > nb) kb = takeSome(kb, nb, rnd);
+    return { f: kf.concat(takeSome(pf, 5 - kf.length, rnd)).sort(asc), b: kb.concat(takeSome(pb, nb - kb.length, rnd)).sort(asc) };
+  };
+  // among the sets the rule allows, take the first one in the least-crowded quarter; if none of 60 qualifies, the least crowded seen
+  const thr = q25(nb); let best = null, bestIdx = Infinity;
+  for (let i = 0; i < 60; i++){ const c = cand(), idx = comboIndex(c.f, c.b); if (idx <= thr) return c; if (idx < bestIdx){ best = c; bestIdx = idx; } }
+  return best;
+}
+// follow one rule draw after draw through the modern era and measure how many of its 5 front numbers actually came up
+function ruleBacktest(draws, rule, nb, starts){
+  let ms = draws.findIndex(d => d[0] === "13100"); if (ms < 0) ms = 0;
+  const D = draws.slice(ms), T = D.length - 1, x = new Float64Array(T), H = {}, hcAt = (i) => H[i] || (H[i] = hotClasses(draws, i));
+  for (let s = 0; s < starts; s++){
+    let M = randomCombo(nb, mulberry32(977 + s));
+    for (let t = 1; t <= T; t++){
+      const P = derivePick(rule, { f: D[t-1].slice(2, 7), b: D[t-1].slice(7, 9) }, M, nb, rule === "hot" ? { pre: hcAt(ms + t - 1), cur: hcAt(ms + t) } : null), w = D[t];
+      let h = 0; for (const n of P.f) if (w[2] === n || w[3] === n || w[4] === n || w[5] === n || w[6] === n) h++;
+      x[t-1] += h / 5 / starts; M = P;
+    }
+  }
+  let m = 0; for (const v of x) m += v; m /= T; let v2 = 0; for (const v of x) v2 += (v - m) * (v - m);
+  const se = Math.sqrt(v2 / (T - 1) / T);
+  return { rate: m, lo: m - 1.96 * se, hi: m + 1.96 * se, T, from: D[0], to: D[T] };
+}
+/*CORE-END*/
+
+// ---------- state ----------
+const LS_KEY = "dlt_extra_draws_v1";
+let draws = EMBED.draws.slice();
+let extraMem = [], cloudMem = [];
+function mergeExtra(x){ const have = new Set(EMBED.draws.map(d => d[0]).concat(cloudMem.map(d => d[0]))), seen = new Set(); const keep = x.filter(d => Array.isArray(d) && d.length === 9 && !have.has(d[0]) && !seen.has(d[0]) && (seen.add(d[0]), true)); draws = EMBED.draws.concat(cloudMem, keep); draws.sort((a, b) => a[0].localeCompare(b[0])); return keep; }
+function loadExtra(){ try { const x = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); if (Array.isArray(x) && x.length){ extraMem = mergeExtra(x); if (extraMem.length !== x.length) saveExtra(extraMem); return extraMem.length; } } catch (e) {} return 0; }
+function addDraws(rows){ const have = new Set(draws.map(d => d[0])); const fresh = rows.filter(d => !have.has(d[0])); extraMem = mergeExtra(extraMem.concat(fresh)); saveExtra(extraMem); return fresh; }
+function refreshAll(){ refreshStamp(); renderStrategies(); renderSched(); renderDerive(); queueBacktests(); }
+function saveExtra(x){ try { localStorage.setItem(LS_KEY, JSON.stringify(x)); } catch (e) {} }
+
+// crowd-index distribution over random combos, for percentiles and the low-crowd threshold
+function levelOf(pc){ if (pc < 0.15) return ["很少人买", "good"]; if (pc < 0.40) return ["偏少", "good"]; if (pc < 0.60) return ["一般", ""]; if (pc < 0.85) return ["偏多", "warn"]; return ["很多人买", "bad"]; }
+function lowCrowdCombo(nb = 2, rnd = Math.random){ return lowCrowdPick(nb, q25(nb), rnd); }
+
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, "0");
+function ballsHTML(f, b, small){ const s = small ? " s" : ""; return f.map(n => `<span class="ball${s}">${pad(n)}</span>`).join("") + `<span class="sep"></span>` + b.map(n => `<span class="ball b${s}">${pad(n)}</span>`).join(""); }
+function fmtPct(x, d = 1){ return (x * 100).toFixed(d) + "%"; }
+function copyText(text, btn){
+  const done = () => { const o = btn.textContent; btn.textContent = "已复制"; setTimeout(() => btn.textContent = o, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(() => fallback()); } else fallback();
+  function fallback(){ const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta); }
+}
+
+// ---------- 出一组号 ----------
+let mode = "low", play = 2;
+function renderTickets(){
+  const n = parseInt($("#count").value, 10); const box = $("#tickets"); box.innerHTML = "";
+  for (let i = 0; i < n; i++){
+    const c = mode === "low" ? lowCrowdCombo(play) : randomCombo(play);
+    const idx = comboIndex(c.f, c.b), pc = percentile(idx, play), [lab, cls] = levelOf(pc);
+    const three = play === 3 ? `<span>3 注 6 元，三注各自的指数 ${pairsOf(c.b).map(q => crowdIndex(c.f, q).toFixed(2)).join(" / ")}</span>` : "";
+    const why = breakdown(c.f, c.b).filter(x => x.pct !== null).slice(0, 3).map(x => `${x.label} ${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(0)}%`).join("，");
+    const text = c.f.map(pad).join(" ") + " + " + c.b.map(pad).join(" ");
+    const el = document.createElement("div"); el.className = "ticket";
+    el.innerHTML = `<div class="balls">${ballsHTML(c.f, c.b)}</div>
+      <div class="idx"><div class="v">${idx.toFixed(2)}</div><div class="l">撞号指数 · <span class="tag ${cls}">${lab}</span></div></div>
+      <div class="meta"><span>比随机组合中的 ${Math.round(pc * 100)}% 更多人买</span>${three}<span>${why || "没有明显的偏好特征"}</span><button type="button" class="copy" data-text="${text}">复制号码</button></div>`;
+    box.appendChild(el);
+  }
+}
+$("#mode-low").addEventListener("click", () => { mode = "low"; $("#mode-low").setAttribute("aria-pressed", "true"); $("#mode-rand").setAttribute("aria-pressed", "false"); renderTickets(); });
+$("#mode-rand").addEventListener("click", () => { mode = "rand"; $("#mode-rand").setAttribute("aria-pressed", "true"); $("#mode-low").setAttribute("aria-pressed", "false"); renderTickets(); });
+$("#play-2").addEventListener("click", () => { play = 2; $("#play-2").setAttribute("aria-pressed", "true"); $("#play-3").setAttribute("aria-pressed", "false"); renderTickets(); });
+$("#play-3").addEventListener("click", () => { play = 3; $("#play-3").setAttribute("aria-pressed", "true"); $("#play-2").setAttribute("aria-pressed", "false"); renderTickets(); });
+$("#go").addEventListener("click", renderTickets);
+$("#count").addEventListener("change", renderTickets);
+$("#tickets").addEventListener("click", (e) => { const b = e.target.closest(".copy"); if (b) copyText(b.dataset.text, b); });
+
+// ---------- 每期一组 5+3 ----------
+const SALT_KEY = "dlt_salt_v1", NONCE_KEY = "dlt_nonce_v1";
+let salt = null, nonces = {}, schedN = 10, saltSaved = true;
+try { salt = localStorage.getItem(SALT_KEY); if (!salt){ salt = String(Math.floor(Math.random() * 4294967296)); localStorage.setItem(SALT_KEY, salt); } nonces = JSON.parse(localStorage.getItem(NONCE_KEY) || "{}") || {}; } catch (e) { saltSaved = false; }
+if (!salt) salt = String(Math.floor(Math.random() * 4294967296));
+function saveNonces(){ try { localStorage.setItem(NONCE_KEY, JSON.stringify(nonces)); } catch (e) {} }
+function pickForIssue(issue){ return lowCrowdCombo(3, mulberry32(hash32(`${salt}:${issue}:${nonces[issue] || 0}`))); }
+const WD = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+function todayISO(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function schedRows(){ const last = draws[draws.length - 1]; return nextDraws(last[0], last[1], schedN); }
+// the first row (the draw right after the last known result) always shows the set from “按上期推算下一期”; the rows after it are provisional
+function schedPicks(){ const P = deriveState().P; return schedRows().map((r, i) => ({ r, c: i === 0 ? P : pickForIssue(r.issue), derived: i === 0 })); }
+function renderSched(){
+  const tb = $("#sched-table tbody"); tb.innerHTML = ""; const today = todayISO(); let marked = false;
+  for (const { r, c, derived } of schedPicks()){
+    const idx = comboIndex(c.f, c.b), pc = percentile(idx, c.b.length), [lab, cls] = levelOf(pc);
+    const tags = [], past = r.date < today;
+    if (past) tags.push(`<span class="tag">已开奖</span>`); else if (!marked){ marked = true; tags.push(`<span class="tag good">${r.date === today ? "今晚开奖" : "下一期"}</span>`); }
+    if (derived) tags.push(`<span class="tag">按上期推算</span>`); else if (!past) tags.push(`<span class="tag dim">暂定</span>`);
+    const text = `${c.f.map(pad).join(" ")} + ${c.b.map(pad).join(" ")}`;
+    tb.insertAdjacentHTML("beforeend", `<tr data-issue="${r.issue}" class="${past ? "past" : ""}"><td class="num">${r.issue}</td><td class="num">${r.date.slice(5).replace("-", "/")} ${WD[r.wd]}${tags.map(t => "<br>" + t).join("")}</td><td><div class="balls">${ballsHTML(c.f, c.b, true)}</div></td><td class="num">${idx.toFixed(2)}<br><span class="tag ${cls}">${lab}</span></td><td class="act"><button type="button" class="copy" data-act="${derived ? "why" : "swap"}">${derived ? "看推算" : "换一组"}</button><button type="button" class="copy" data-text="${text}">复制</button></td></tr>`);
+  }
+  $("#sched-note").textContent = saltSaved ? "" : "这个浏览器不能保存数据，刷新后暂定号会变。";
+}
+$("#sched-table").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.act === "swap"){ const issue = b.closest("tr").dataset.issue; nonces[issue] = (nonces[issue] || 0) + 1; saveNonces(); renderSched(); } else if (b.dataset.act === "why") $("#derive").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); else if (b.dataset.text) copyText(b.dataset.text, b); });
+$("#sched-more").addEventListener("click", () => { schedN += 10; renderSched(); });
+$("#sched-copy").addEventListener("click", (e) => { const lines = schedPicks().map(({ r, c, derived }) => `${r.issue} ${r.date} ${WD[r.wd]}  ${c.f.map(pad).join(" ")} + ${c.b.map(pad).join(" ")}  ${derived ? "按上期推算" : "暂定"}`); copyText(lines.join("\n"), e.currentTarget); });
+
+// ---------- 按上期推算下一期 ----------
+const MY_KEY = "dlt_mypicks_v1", DER_KEY = "dlt_derived_v1", RULE_KEY = "dlt_rule_v2";
+let myPicks = {}, derivedPicks = {}, rule = "hot", nbOut = 3, ruleStats = {}, btTimer = null;
+try { myPicks = JSON.parse(localStorage.getItem(MY_KEY) || "{}") || {}; derivedPicks = JSON.parse(localStorage.getItem(DER_KEY) || "{}") || {}; const r = JSON.parse(localStorage.getItem(RULE_KEY) || "null"); if (r && RULES[r.rule]){ rule = r.rule; nbOut = r.nb === 2 ? 2 : 3; } } catch (e) {}
+function store(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function validPick(p){ return !!p && Array.isArray(p.f) && Array.isArray(p.b) && p.f.length === 5 && (p.b.length === 2 || p.b.length === 3) && new Set(p.f).size === 5 && new Set(p.b).size === p.b.length && p.f.every(n => Number.isInteger(n) && n >= 1 && n <= 35) && p.b.every(n => Number.isInteger(n) && n >= 1 && n <= 12); }
+// accepts "01 26 31 34 35 + 02 03 08" with any separators, or the digits run together two per number ("0126313435020308")
+function parsePick(text, backMin, backMax){
+  let nums = text.match(/\d+/g) || [];
+  if (nums.length === 1 && nums[0].length % 2 === 0) nums = nums[0].match(/\d\d/g);
+  nums = nums.map(Number); if (nums.length < 5 + backMin || nums.length > 5 + backMax) return null;
+  const pk = { f: nums.slice(0, 5).sort((x, y) => x - y), b: nums.slice(5).sort((x, y) => x - y) }; return validPick(pk) ? pk : null;
+}
+function lastPickFor(issue){
+  if (validPick(myPicks[issue])) return { p: myPicks[issue], src: "你自己录入的号", own: true };
+  if (validPick(derivedPicks[issue])) return { p: derivedPicks[issue], src: "上次在这里推算出的那组", own: false };
+  return { p: pickForIssue(issue), src: "“每期一组”里这一期的暂定号", own: false };
+}
+function fmtDay(iso){ const [y, m, d] = iso.split("-").map(Number); return `${pad(m)}/${pad(d)} ${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`; }
+function hitBalls(M, W){ return M.f.map(n => `<span class="ball s${W.f.includes(n) ? "" : " miss"}">${pad(n)}</span>`).join("") + `<span class="sep"></span>` + M.b.map(n => `<span class="ball b s${W.b.includes(n) ? "" : " miss"}">${pad(n)}</span>`).join(""); }
+// balls with a 热/温/冷 label under each; with W given, the ones that did not come up are drawn hollow
+function hcBalls(f, b, cls, small, W){
+  const one = (n, back) => { const k = (back ? cls.b : cls.f)[n], miss = W && !(back ? W.b : W.f).includes(n); return `<span class="bw"><span class="ball${back ? " b" : ""}${small ? " s" : ""}${miss ? " miss" : ""}">${pad(n)}</span><small class="hc k${k}">${HC_NAME[k]}</small></span>`; };
+  return f.map(n => one(n, false)).join("") + `<span class="sep"></span>` + b.map(n => one(n, true)).join("");
+}
+let hotMemo = null;
+function renderHot(W, M, pre, cur, on){
+  const box = $("#dv-hc"); box.hidden = !on; if (!on) return;
+  const was = box.querySelector("details"), open = was ? was.open : false;
+  const wf = hcCount(W.f, pre.f), wb = hcCount(W.b, pre.b), mf = hcCount(M.f, cur.f), mb = hcCount(M.b, cur.b);
+  const st = (c) => `${c[2]} 热 ${c[1]} 温 ${c[0]} 冷`;
+  const diff = (m, w) => { const a = []; for (const k of [2, 1, 0]){ const d = m[k] - w[k]; if (d) a.push(`${HC_NAME[k]}号${d > 0 ? "多" : "少"} ${Math.abs(d)} 个`); } return a.length ? a.join("，") : "和开奖一样"; };
+  const rows = (order, cnt, cls) => [2, 1, 0].map(k => `<tr><td><span class="hc k${k}">${HC_NAME[k]}号</span></td><td><div class="hchips">${order.filter(n => cls[n] === k).map(n => `<span class="hchip">${pad(n)}<small>${cnt[n]}</small></span>`).join("")}</div></td></tr>`).join("");
+  if (!hotMemo || hotMemo.len !== draws.length) hotMemo = { len: draws.length, s: hotShare(draws) };
+  const sh = hotMemo.s, gap = Math.max(...[12, 11, 12].map((v, k) => Math.abs(sh.share[k] - v / 35)));
+  box.innerHTML = `<h3>冷热对照 · 按最近 ${cur.n} 期</h3>
+    <dl class="hc-list">
+      <dt>上期开奖</dt><dd>前区 ${st(wf)}，后区 ${st(wb)} <span class="note">按开出之前算</span></dd>
+      <dt>我上期的号</dt><dd>前区 ${st(mf)}，后区 ${st(mb)}</dd>
+      <dt>不一样的地方</dt><dd>我的号比开奖号：前区${diff(mf, wf)}；后区${diff(mb, wb)}。</dd>
+      <dt>下一期的配法</dt><dd>照上期开奖的结构配：前区 ${st(wf)}，后区 ${st(wb)}${nbOut === 3 ? "，多出的 1 个后区号不限冷热" : ""}。号码全部重新挑，上期用过的不再用。</dd>
+    </dl>
+    <p class="note">冷热号管不管用：${sh.from[0]} 期以来的 ${sh.T} 期里，开出的前区号有 ${fmtPct(sh.share[2])} 在开奖前是热号，${fmtPct(sh.share[1])} 是温号，${fmtPct(sh.share[0])} 是冷号。35 个号里热号 12 个、温号 11 个、冷号 12 个，闭着眼睛抽也是 34.3%、31.4%、34.3%。${gap < 0.01 ? "差别都不到 1 个百分点。" : ""}</p>
+    <details class="hc-more"${open ? " open" : ""}><summary>看最近 ${cur.n} 期的冷热表</summary>
+      <p class="note">按最近 ${cur.n} 期出现的次数排名，次数一样的，最近出过的排前面。前区前 12 名算热号，中间 11 个算温号，后 12 名算冷号；后区 12 个号每档 4 个。小字是出现的次数。这张表已经算进了上期的开奖号，你的号和下一期的号都按它来标。只有上期开奖号是按开出之前标的，不然刚开出的号次数加了 1，会显得更热。</p>
+      <table class="hc-tab"><tbody><tr><th colspan="2">前区</th></tr>${rows(cur.rf, cur.cf, cur.f)}<tr><th colspan="2">后区</th></tr>${rows(cur.rb, cur.cb, cur.b)}</tbody></table>
+    </details>`;
+}
+function deriveWhy(W, M, P){
+  const names = (a, back) => a.map(n => (back ? "后区 " : "") + pad(n));
+  if (rule === "hot"){
+    const kept = names(P.f.filter(n => M.f.includes(n))).concat(names(P.b.filter(n => M.b.includes(n)), true)), out = names(M.f.filter(n => !P.f.includes(n))).concat(names(M.b.filter(n => !P.b.includes(n)), true)), added = names(P.f.filter(n => !M.f.includes(n))).concat(names(P.b.filter(n => !M.b.includes(n)), true));
+    return kept.length ? `按上期开奖号的冷热结构重新挑了一组；后区同一档的号不够用，沿用了 ${kept.join("、")}。` : "上期的号一个没留，按上期开奖号的冷热结构重新挑了一组。";
+  }
+  if (rule === "keep"){
+    const kept = names(M.f.filter(n => W.f.includes(n))).concat(names(M.b.filter(n => W.b.includes(n)), true)), added = names(P.f.filter(n => !M.f.includes(n))).concat(names(P.b.filter(n => !M.b.includes(n)), true));
+    return kept.length ? `留下上期中了的 ${kept.join("、")}，其余换掉，补进 ${added.join("、")}。` : "上期一个都没中，所以全部换新。";
+  }
+  if (rule === "avoid") return "上期开出的 7 个号和你上期买的号一个没用，全部是新号。";
+  if (rule === "follow") return `带上了上期开出的 ${names(P.f.filter(n => W.f.includes(n))).concat(names(P.b.filter(n => W.b.includes(n)), true)).join("、")}，其余换新。`;
+  return P.b.length === M.b.length ? "和上期买的一模一样。" : "前区和上期一样，后区按玩法增减了一个号。";
+}
+function renderRuleStats(){
+  const tb = $("#rule-table tbody"); tb.innerHTML = "";
+  for (const k in RULES){
+    const st = ruleStats[k]; let c2 = `<span class="note">计算中…</span>`, c3 = "";
+    if (st){ const covers = st.lo <= 1/7 && 1/7 <= st.hi; c2 = `${fmtPct(st.rate, 2)}<br><span class="note">${fmtPct(st.lo, 1)}–${fmtPct(st.hi, 1)}</span>`; c3 = covers ? `<span class="tag">和随机没有区别</span>` : `<span class="tag warn">${st.rate > 1/7 ? "略高" : "略低"}，但只是波动</span>`; }
+    tb.insertAdjacentHTML("beforeend", `<tr class="${k === rule ? "sel" : ""}"><td>${RULES[k].name}${k === rule ? "（当前）" : ""}</td><td class="num">${c2}</td><td>${c3}</td></tr>`);
+  }
+  tb.insertAdjacentHTML("beforeend", `<tr class="base"><td>随机选 5 个号</td><td class="num">14.29%</td><td><span class="note">= 1/7，基准</span></td></tr>`);
+  const any = Object.values(ruleStats)[0];
+  $("#rule-note").textContent = any ? `回测方法：从 ${any.from[0]} 期（${any.from[1]}）到 ${any.to[0]} 期，每一期都用上一期的开奖号和上一期买的号，按这条推法推出当期的号，再看前区 5 个号里平均中了多少。第二行是 95% 置信区间。` : "";
+}
+function queueBacktests(){
+  if (btTimer) clearTimeout(btTimer); ruleStats = {}; const keys = Object.keys(RULES); let i = 0;
+  const step = () => { if (i >= keys.length){ btTimer = null; return; } const k = keys[i++]; ruleStats[k] = ruleBacktest(draws, k, 3, 2); renderRuleStats(); btTimer = setTimeout(step, 20); };
+  btTimer = setTimeout(step, 60);
+}
+// everything “按上期推算下一期” works from, in one place; the 每期一组 table shows the same set in its first row
+function deriveState(){
+  const last = draws[draws.length - 1], W = { f: last.slice(2, 7), b: last.slice(7, 9) }, next = nextDraws(last[0], last[1], 1)[0];
+  const lp = lastPickFor(last[0]), pre = hotClasses(draws, draws.length - 1), cur = hotClasses(draws, draws.length);
+  return { last, W, next, M: lp.p, src: lp.src, own: lp.own, pre, cur, P: derivePick(rule, W, lp.p, nbOut, { pre, cur }) };
+}
+function renderDerive(){
+  const { last, W, next, M, src, own, pre, cur, P } = deriveState();
+  const hf = M.f.filter(n => W.f.includes(n)).length, hb = M.b.filter(n => W.b.includes(n)).length;
+  const hot = rule === "hot", hcr = hot ? " hcrow" : "";
+  $("#dv-last").innerHTML = `<h3>上一期开奖 · ${last[0]} 期 · ${fmtDay(last[1])}</h3><div class="balls${hcr}">${hot ? hcBalls(W.f, W.b, pre, true) : ballsHTML(W.f, W.b, true)}</div>`;
+  $("#dv-mine").innerHTML = `<h3>我上一期买的号</h3><div class="balls${hcr}">${hot ? hcBalls(M.f, M.b, cur, true, W) : hitBalls(M, W)}</div><p class="note">前区中 ${hf} 个，后区中 ${hb} 个，实心的是中了的。用的是${src}。</p>`;
+  $("#dv-own-reset").hidden = !own;
+  derivedPicks = Object.fromEntries(Object.entries(derivedPicks).filter(([k]) => k >= last[0]).slice(-20)); derivedPicks[next.issue] = { f: P.f, b: P.b }; store(DER_KEY, derivedPicks);
+  const idx = comboIndex(P.f, P.b), pc = percentile(idx, nbOut), [lab, cls] = levelOf(pc), text = `${P.f.map(pad).join(" ")} + ${P.b.map(pad).join(" ")}`;
+  $("#dv-next").innerHTML = `<div class="ticket"><div class="balls${hcr}">${hot ? hcBalls(P.f, P.b, cur, false) : ballsHTML(P.f, P.b)}</div>
+    <div class="idx"><div class="v">${idx.toFixed(2)}</div><div class="l">撞号指数 · <span class="tag ${cls}">${lab}</span></div></div>
+    <div class="meta"><span>下一期 ${next.issue} 期 · ${fmtDay(next.date)} · ${nbOut === 3 ? "5+3 复式 3 注 6 元" : "单式 1 注 2 元"}</span><span>${deriveWhy(W, M, P)}</span><button type="button" class="copy" data-text="${text}">复制号码</button></div></div>`;
+  for (const k in RULES) $(`#rule-${k}`).setAttribute("aria-pressed", k === rule ? "true" : "false");
+  $("#dv-nb2").setAttribute("aria-pressed", nbOut === 2 ? "true" : "false"); $("#dv-nb3").setAttribute("aria-pressed", nbOut === 3 ? "true" : "false");
+  $("#rule-desc").textContent = RULES[rule].desc;
+  renderHot(W, M, pre, cur, hot);
+  renderSched();
+  $("#win-label").textContent = `${next.issue} 期（${fmtDay(next.date)}）开奖后会自动更新进来。想马上推算，也可以把开奖号填在这里，两位一个号，中间可以不加空格：`;
+  renderRuleStats();
+}
+for (const k in RULES) $(`#rule-${k}`).addEventListener("click", () => { rule = k; store(RULE_KEY, { rule, nb: nbOut }); renderDerive(); });
+$("#dv-nb2").addEventListener("click", () => { nbOut = 2; store(RULE_KEY, { rule, nb: nbOut }); renderDerive(); });
+$("#dv-nb3").addEventListener("click", () => { nbOut = 3; store(RULE_KEY, { rule, nb: nbOut }); renderDerive(); });
+$("#dv-next").addEventListener("click", (e) => { const b = e.target.closest(".copy"); if (b) copyText(b.dataset.text, b); });
+$("#dv-edit").addEventListener("click", () => {
+  const row = $("#dv-edit-row"); row.hidden = !row.hidden;
+  if (!row.hidden){ const M = lastPickFor(draws[draws.length - 1][0]).p; $("#mine-input").value = `${M.f.map(pad).join(" ")} + ${M.b.map(pad).join(" ")}`; $("#mine-note").textContent = ""; $("#mine-input").focus(); }
+});
+$("#mine-save").addEventListener("click", () => {
+  const pk = parsePick($("#mine-input").value, 2, 3);
+  if (!pk){ $("#mine-note").textContent = "格式不对：要 5 个前区号（1–35）加 2 或 3 个后区号（1–12），不能重复。"; return; }
+  myPicks = Object.fromEntries(Object.entries(myPicks).slice(-30)); myPicks[draws[draws.length - 1][0]] = pk; store(MY_KEY, myPicks); $("#dv-edit-row").hidden = true; renderDerive();
+});
+$("#dv-own-reset").addEventListener("click", () => { delete myPicks[draws[draws.length - 1][0]]; store(MY_KEY, myPicks); renderDerive(); });
+$("#win-save").addEventListener("click", () => {
+  const pk = parsePick($("#win-input").value, 2, 2), note = $("#win-note");
+  if (!pk){ note.textContent = "格式不对：要 5 个前区号（1–35）加 2 个后区号（1–12），不能重复。"; return; }
+  const last = draws[draws.length - 1], next = nextDraws(last[0], last[1], 1)[0];
+  addDraws([[next.issue, next.date, ...pk.f, ...pk.b]]); $("#win-input").value = ""; note.textContent = `已录入 ${next.issue} 期，上面的推算已更新。`; refreshAll();
+});
+$("#mine-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#mine-save").click(); });
+$("#win-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#win-save").click(); });
+
+// ---------- 查我的号 ----------
+const selF = new Set([30, 31, 33, 34, 35]), selB = new Set([4, 7]);
+function buildGrid(id, n, set, max, cls){
+  const g = $(id); g.innerHTML = "";
+  for (let i = 1; i <= n; i++){
+    const b = document.createElement("button"); b.type = "button"; b.className = "pick"; b.textContent = pad(i); b.id = `${cls}${i}`;
+    b.setAttribute("aria-pressed", set.has(i) ? "true" : "false");
+    b.addEventListener("click", () => { if (set.has(i)) set.delete(i); else { if (set.size >= max){ flash(b); return; } set.add(i); } b.setAttribute("aria-pressed", set.has(i) ? "true" : "false"); renderVerdict(); });
+    g.appendChild(b);
+  }
+}
+function flash(b){ b.style.outline = "2px solid var(--warn)"; setTimeout(() => b.style.outline = "", 350); }
+function renderVerdict(){
+  const v = $("#verdict"); const f = [...selF].sort((a, b) => a - b), b = [...selB].sort((a, c) => a - c);
+  if (f.length < 5 || b.length < 2){ v.innerHTML = `<p class="note">还差 ${Math.max(0, 5 - f.length)} 个前区号、${Math.max(0, 2 - b.length)} 个后区号。</p>`; return; }
+  const idx = comboIndex(f, b), pc = percentile(idx, b.length), [lab, cls] = levelOf(pc);
+  const three = b.length === 3 ? `这是 5+3 复式（3 注 6 元）的平均撞号指数，三注各自为 ${pairsOf(b).map(q => crowdIndex(f, q).toFixed(2)).join(" / ")}。` : "";
+  const items = breakdown(f, b);
+  const li = items.slice(0, 6).map(x => `<li>${x.label}${x.pct === null ? "" : `<span>${x.pct >= 0 ? "+" : ""}${x.pct.toFixed(0)}%</span>`}</li>`).join("");
+  v.innerHTML = `<div class="head"><div class="balls">${ballsHTML(f, b, true)}</div><div class="big">${idx.toFixed(2)}</div><span class="tag ${cls}">${lab}</span><span class="note">撞号指数（1.0 = 随机组合的中位数）</span></div>
+    <div class="meter"><i style="left:${(pc * 100).toFixed(1)}%"></i></div><div class="meter-l"><span>比它更少人买的组合</span><span>${Math.round(pc * 100)}% 的随机组合比它少人买</span></div>
+    <ul class="why">${li}</ul>
+    <p class="note">${three}如果这组号中了头奖，预计和你分奖金的人数约为典型开奖的 ${idx.toFixed(1)} 倍。中奖概率本身和其他任何组合一样。</p>`;
+}
+$("#clear").addEventListener("click", () => { selF.clear(); selB.clear(); buildGrid("#g35", 35, selF, 5, "f"); buildGrid("#g12", 12, selB, 3, "b"); renderVerdict(); });
+
+// ---------- 大家都在买什么号 ----------
+function renderPop(){
+  const W = 720, H = 260, L = 40, R = 12, T = 18, Bm = 36; const vals = FC.map(PCT); const lim = 16;
+  const x = (i) => L + (i + 0.5) * (W - L - R) / 35, y = (v) => T + (lim - v) * (H - T - Bm) / (2 * lim), bw = (W - L - R) / 35 - 4;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="前区 35 个号码的受欢迎程度">`;
+  for (const g of [-15, -10, -5, 0, 5, 10, 15]){ s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-width="${g === 0 ? 1.4 : 0.7}"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--font-num)">${g > 0 ? "+" : ""}${g}%</text>`; }
+  vals.forEach((v, i) => { const h = Math.abs(y(v) - y(0)); s += `<rect x="${x(i) - bw / 2}" y="${Math.min(y(v), y(0))}" width="${bw}" height="${h}" rx="2" fill="var(--red)"/>`; });
+  vals.forEach((v, i) => { s += `<text x="${x(i)}" y="${H - 14}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-num)">${pad(i + 1)}</text><rect class="hit" data-i="${i}" x="${x(i) - (W - L - R) / 70}" y="${T}" width="${(W - L - R) / 35}" height="${H - T - Bm}" fill="transparent"/>`; });
+  s += `</svg>`;
+  const wrap = $("#chartwrap"); wrap.insertAdjacentHTML("beforeend", s);
+  const tip = $("#tip");
+  wrap.addEventListener("pointermove", (e) => { const r = e.target.closest(".hit"); if (!r){ tip.style.display = "none"; return; } const i = +r.dataset.i, v = vals[i];
+    tip.textContent = `${pad(i + 1)} 号：比平均${v >= 0 ? "多" : "少"} ${Math.abs(v).toFixed(0)}% 的人买`; tip.style.display = "block";
+    const rb = wrap.getBoundingClientRect(); tip.style.left = (e.clientX - rb.left + wrap.scrollLeft) + "px"; tip.style.top = (e.clientY - rb.top - 6) + "px"; });
+  wrap.addEventListener("pointerleave", () => tip.style.display = "none");
+  const order = vals.map((v, i) => [v, i + 1]).sort((a, b) => b[0] - a[0]);
+  $("#pop-note").textContent = `最多人买：${order.slice(0, 5).map(o => pad(o[1])).join("、")}；最少人买：${order.slice(-5).reverse().map(o => pad(o[1])).join("、")}。后区最多人买的是 ${BC.map((v, i) => [v, i + 1]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(o => pad(o[1])).join("、")}。回归解释了约 ${Math.round(EMBED.fit.R2 * 100)}% 的差异，其余是每期的随机波动。`;
+}
+
+// ---------- 预测模式 ----------
+function renderStrategies(){
+  const rep = strategyReport(draws); const tb = $("#strat tbody"); tb.innerHTML = "";
+  for (const r of rep.rows){
+    const rate = r.hits / r.trials, [lo, hi] = wilson(r.hits, r.trials); const covers = lo <= 1/7 && 1/7 <= hi;
+    const verdict = covers ? `<span class="tag">和随机没有区别</span>` : (rate > 1/7 ? `<span class="tag warn">略高，但只是波动</span>` : `<span class="tag warn">略低，但只是波动</span>`);
+    tb.insertAdjacentHTML("beforeend", `<tr><td>${r.name}</td><td><div class="balls">${r.pick.map(n => `<span class="ball s">${pad(n)}</span>`).join("")}</div></td><td class="num">${fmtPct(rate, 2)}<br><span class="note">${fmtPct(lo, 1)}–${fmtPct(hi, 1)}</span></td><td>${verdict}</td></tr>`);
+  }
+  tb.insertAdjacentHTML("beforeend", `<tr class="base"><td>随机选 5 个号</td><td class="note">任意</td><td class="num">14.29%</td><td><span class="note">= 1/7，基准</span></td></tr>`);
+  $("#pred-note").textContent = `回测范围：${rep.from[0]} 期（${rep.from[1]}）至 ${rep.to[0]} 期（${rep.to[1]}），共 ${rep.N} 期。括号里是 95% 置信区间，全部覆盖 14.29%。`;
+}
+
+// ---------- 补充数据 ----------
+function parseExtra(text){
+  const out = [], bad = [];
+  for (const raw of text.split(/\n+/)){ const line = raw.trim(); if (!line) continue;
+    const p = line.split(/[\s,，、]+/); if (p.length !== 9){ bad.push(line); continue; }
+    const f = p.slice(2, 7).map(Number), b = p.slice(7, 9).map(Number);
+    const okF = f.every(n => Number.isInteger(n) && n >= 1 && n <= 35) && new Set(f).size === 5, okB = b.every(n => Number.isInteger(n) && n >= 1 && n <= 12) && new Set(b).size === 2;
+    if (!okF || !okB || !/^\d{5}$/.test(p[0])){ bad.push(line); continue; }
+    out.push([p[0], p[1], ...f.sort((x, y) => x - y), ...b.sort((x, y) => x - y)]);
+  }
+  return { out, bad };
+}
+function refreshStamp(){ const last = draws[draws.length - 1]; $("#stamp-range").textContent = `数据：${draws[0][0]} 期（${draws[0][1]}）至 ${last[0]} 期（${last[1]}），共 ${draws.length} 期`; $("#last-draw").textContent = `${last[0]} 期（${last[1]}）`; const nx = nextDraws(last[0], last[1], 1)[0], ex = `${nx.issue} ${nx.date} 03 11 19 27 34 05 09`; $("#extra-example").textContent = ex; $("#extra").placeholder = ex; }
+$("#add").addEventListener("click", () => {
+  const { out, bad } = parseExtra($("#extra").value); const note = $("#extra-note");
+  if (!out.length){ note.textContent = bad.length ? `没有加入：${bad.length} 行格式不对，请检查。` : "没有可加入的内容。"; return; }
+  const fresh = addDraws(out);
+  $("#extra").value = ""; note.textContent = `已加入 ${fresh.length} 期${bad.length ? `，${bad.length} 行格式不对被跳过` : ""}${out.length - fresh.length ? `，${out.length - fresh.length} 期已存在` : ""}。`;
+  refreshAll();
+});
+$("#reset").addEventListener("click", () => { try { localStorage.removeItem(LS_KEY); } catch (e) {} extraMem = mergeExtra([]); $("#extra-note").textContent = "已清除手动补充的数据。"; refreshAll(); });
+
+// ---------- 自动同步 ----------
+// A scheduled task on the owner's computer writes each new draw into this artifact's database (collection "draws", one document per issue,
+// body { issue, date, f: [5], b: [2] }). The online page reads them here; the offline file has no window.claude and skips all of this.
+function cloudRow(doc){
+  const x = doc && doc.data ? doc.data() : null; if (!x) return null;
+  const digits = (t) => t.length > 0 && [...t].every(c => c >= "0" && c <= "9");
+  const issue = String(doc.id), date = String(x.date || ""), asc = (a, b) => a - b;
+  const f = Array.isArray(x.f) ? x.f.map(Number).sort(asc) : [], b = Array.isArray(x.b) ? x.b.map(Number).sort(asc) : [];
+  if (issue.length !== 5 || !digits(issue) || date.length !== 10 || isNaN(Date.parse(date)) || b.length !== 2 || !validPick({ f, b })) return null;
+  return [issue, date, ...f, ...b];
+}
+function applyCloud(rows){
+  const lastBuilt = EMBED.draws[EMBED.draws.length - 1][0], sorted = rows.filter(d => d[0] > lastBuilt).sort((a, b) => a[0].localeCompare(b[0]));
+  // only an unbroken run of issues right after the built-in data is used; anything after a gap waits until the gap is filled
+  const chain = []; let prev = lastBuilt;
+  for (const d of sorted){ const exp = d[0].slice(0, 2) === prev.slice(0, 2) ? String(Number(prev) + 1).padStart(5, "0") : d[0].slice(0, 2) + "001"; if (d[0] !== exp) break; chain.push(d); prev = d[0]; }
+  $("#cloud-note").textContent = chain.length ? `自动更新已连接，同步了 ${chain.length} 期，到 ${prev} 期` : `自动更新已连接，目前没有比 ${lastBuilt} 期更新的开奖`;
+  if (JSON.stringify(chain) === JSON.stringify(cloudMem)) return;
+  cloudMem = chain; extraMem = mergeExtra(extraMem); saveExtra(extraMem); refreshAll();
+}
+function initCloud(host){
+  if (!host || typeof host.use !== "function") return;
+  const note = $("#cloud-note"), off = "自动更新没有连上，新开奖请先手动录入";
+  Promise.resolve().then(() => host.use("db")).then((db) => {
+    if (!db){ note.textContent = off; return; }
+    const timer = setTimeout(() => { note.textContent = cloudMem.length ? note.textContent + "，但还没和服务器对上，可能不是最新" : "自动更新的数据暂时读不到，现在显示的可能不是最新一期"; }, 10000);
+    db.collection("draws").where("issue", ">", EMBED.draws[EMBED.draws.length - 1][0]).onSnapshot(
+      (snap) => { if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(timer); applyCloud(snap.docs.map(cloudRow).filter(Boolean)); },
+      () => { clearTimeout(timer); if (!cloudMem.length) note.textContent = off; });
+  }).catch(() => { note.textContent = off; });
+}
+
+// ---------- boot ----------
+const nExtra = loadExtra(); if (nExtra) $("#extra-note").textContent = `已载入本机补充的 ${nExtra} 期。`;
+refreshStamp(); renderSched(); renderTickets(); buildGrid("#g35", 35, selF, 5, "f"); buildGrid("#g12", 12, selB, 3, "b"); renderVerdict(); renderPop(); renderStrategies(); renderDerive(); queueBacktests(); initCloud(window.claude);
+</script>
