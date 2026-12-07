@@ -145,14 +145,14 @@ input[type="text"]:focus-visible{outline:2px solid var(--blue);outline-offset:1p
 <div class="wrap">
   <header>
     <h1>大乐透选号器</h1>
-    <p class="lede">它不预测号码。两千多期的数据已经证明，没有任何方法能预测下一期。它做的是另一件事：根据哪些号、哪些组合最多人买，帮你挑一组<strong>少和别人撞车</strong>的号。中奖概率不会变，但中奖时分奖金的人会更少。</p>
+    <p class="lede">它不预测号码。两千多期开奖试下来，冷号、热号、遗漏这些预测方法，没有一种比随便选更准。它做的是另一件事：根据哪些号、哪些组合最多人买，帮你挑一组<strong>少和别人撞车</strong>的号。中奖概率不会变，但中奖时分奖金的人会更少。</p>
     <div class="stamp"><span id="stamp-range">数据：—</span><span>每注中头奖概率 1 / 21,425,712，和选什么号无关</span><span id="cloud-note"></span></div>
   </header>
 
   <section id="derive">
     <div>
       <h2>按上期推算下一期</h2>
-      <p class="sub">把上一期的开奖号和你上一期买的号放在一起比，推出下一期的号。默认的推法是“冷热对照”：数一数两组号里热号、温号、冷号各有几个，下一期照开奖号的冷热结构配一组新号，每一期都这样做一遍。同样的输入永远算出同样的结果。先说清楚：每期开奖和上一期没有关系，冷热号也一样，每种推法的真实命中率都列在下面，和随机没有差别。它能做的，是把补进来的号尽量挑少人买的。</p>
+      <p class="sub">把上一期的开奖号和你上一期买的号放在一起比，推出下一期的号。默认的推法是“冷热对照”：数一数两组号里热号、温号、冷号各有几个，下一期照开奖号的冷热结构配一组新号，每一期都这样做一遍。同样的输入永远算出同样的结果。先说清楚：数据里看不出每期开奖和上一期有关系，冷热号也一样；每种推法的真实命中率都列在下面，都和随机差不多。它能做的，是把补进来的号尽量挑少人买的。</p>
     </div>
     <div class="dv-grid">
       <div class="dv-card" id="dv-last"></div>
@@ -258,7 +258,7 @@ input[type="text"]:focus-visible{outline:2px solid var(--blue);outline-offset:1p
   <section id="update">
     <div>
       <h2>补充新开奖</h2>
-      <p class="sub">每周一、三、六开奖后，网站会自动把新开奖更新进来（当晚 22:30 之后，最晚次日早上），刷新页面就是最新的。现在的数据截至 <span id="last-draw">—</span>。定时任务没跑到的时候，可以在这里手动补充。每行一期：期号、日期、前区 5 个、后区 2 个，用空格分开，例如 <span class="kbd" id="extra-example">26131 2026-11-16 03 11 19 27 34 05 09</span>。手动补充的数据只保存在这台设备的浏览器里。</p>
+      <p class="sub">每周一、三、六开奖后，网站会自动把新开奖更新进来，一般在开奖第二天上午，晚的时候要到第二天晚上；刷新页面就是最新的。现在的数据截至 <span id="last-draw">—</span>。定时任务没跑到的时候，可以在这里手动补充。每行一期：期号、日期、前区 5 个、后区 2 个，用空格分开，例如 <span class="kbd" id="extra-example">26131 2026-11-16 03 11 19 27 34 05 09</span>。手动补充的数据只保存在这台设备的浏览器里。</p>
     </div>
     <textarea id="extra" placeholder="26125 2026-11-02 03 11 19 27 34 05 09"></textarea>
     <div class="row"><button type="button" class="btn primary" id="add">加入并重算</button><button type="button" class="btn" id="reset">清除补充的数据</button><span class="note" id="extra-note"></span></div>
@@ -266,7 +266,7 @@ input[type="text"]:focus-visible{outline:2px solid var(--blue);outline-offset:1p
 
   <footer class="foot">
     <p>撞号指数的算法：对 2007–2026 年每期的“二等奖注数 ÷ 销售额”（按年归一）做回归，得到 35 个前区号、12 个后区号和几种组合特征（连号、三连号、同尾、全在 1–12）的受欢迎程度，再把一组号的各项相加。指数 1.0 等于随机组合的中位数；回归只能解释一部分差异，所以它是“大概多少人买”，不是精确值。</p>
-    <p>热号、冷号、遗漏、重号等策略的回测，以及 2013 年 8 月前后号码分布的变化，都在《大乐透开奖规律分析报告》里。本页不构成购彩建议；彩票的长期期望收益为负。</p>
+    <p>热号、冷号、遗漏这些策略的回测，就是上面“预测”模式那张表。本页不构成购彩建议；彩票的长期期望收益为负。</p>
   </footer>
 </div>
 
