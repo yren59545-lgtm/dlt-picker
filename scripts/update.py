@@ -1,10 +1,13 @@
-"""GitHub Actions 定时跑：抓新开奖，核对后追加进 data/crowd_model_embed.json，并重新生成 index.html。
+"""GitHub Actions 每小时跑一次：抓新开奖，核对后追加进 data/crowd_model_embed.json，并重新生成 index.html。
 
-1. 从 500 彩票网的公开历史表抓全部开奖号；
+1. 从 500 彩票网的公开历史表抓最近 60 期左右（每小时都跑，不再每次抓全表）；
+   连不上或抓到的太少时，手上最新一期还不到 4 天就只记警告、正常退出，下个小时再试；
+   超过 4 天还这样才算失败（GitHub 会给账号发邮件）；
 2. 已有数据的最后 30 期和来源逐期核对，对不上就停下，什么都不改；
 3. 新开奖检查期号连续、日期是周一/三/六且不晚于今天（北京时间）、号码范围；
 4. 再去网易彩票核对：号码不一致就停下；网易打不开只记一笔，不算失败；
 5. 只追加开奖号（不重新拟合模型，否则已给出的每期号码会变），重新生成 index.html。
+在 GitHub Actions 里会给后面的步骤写 changed=true/false：只有真加了新开奖才提交、发布。
 
 用法：python scripts/update.py [--build-only]
 """
@@ -23,8 +26,8 @@ UA_163 = dict(LANG, **{"User-Agent": "Mozilla/5.0 (compatible; dlt-picker-refres
 
 OLD_NOTE = "每周一、三、六开奖后，定时任务会把新开奖自动更新进来：在线版打开就是最新的，离线版的文件会被重新生成。"
 # 模板里已经直接写成网站的说法；保留替换，是为了旧模板拷进来时也能改对。
-# GitHub 的定时任务实际要晚 7–13 小时才跑，所以写"第二天上午，晚的时候第二天晚上"。
-NEW_NOTE = "每周一、三、六开奖后，网站会自动把新开奖更新进来，一般在开奖第二天上午，晚的时候要到第二天晚上；刷新页面就是最新的。"
+# GitHub 的定时会晚好几个小时才跑，所以排成每小时一次（见 .github/workflows/update.yml）。
+NEW_NOTE = "每周一、三、六开奖后，网站每小时自动查一次新开奖，查到就更新进来，偶尔会晚几个小时；刷新页面就是最新的。"
 
 
 def today_cn():
@@ -52,13 +55,17 @@ def finish(status, code=0, **kw):
     with open(LOG, "a", encoding="utf-8") as f:
         print(datetime.datetime.now(CN).isoformat(timespec="seconds"), json.dumps(res, ensure_ascii=False), file=f)
     print("RESULT_JSON: " + json.dumps(res, ensure_ascii=False))
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a", encoding="utf-8") as f:
+            print("changed=" + ("true" if status == "updated" else "false"), file=f)
     sys.exit(code)
 
 
-def fetch_500():
+def fetch_500(start):
     import requests
     end = "%02d200" % (today_cn().year % 100)
-    r = requests.get("https://datachart.500.com/dlt/history/newinc/history.php", params={"start": "07001", "end": end}, headers=UA_500, timeout=60)
+    r = requests.get("https://datachart.500.com/dlt/history/newinc/history.php", params={"start": start, "end": end}, headers=UA_500, timeout=60)
     r.raise_for_status()
     text = r.content.decode("gbk", errors="replace")
     rows = {}
@@ -111,12 +118,18 @@ def main():
     emb = json.loads(EMB.read_text(encoding="utf-8"))
     draws = emb["draws"]
     last = draws[-1]
+    start = draws[-60][0]
     try:
-        src = fetch_500()
+        src = fetch_500(start)
+        if len(src) < 40:
+            raise RuntimeError("从 %s 期起只抓到 %d 期，来源页面可能变了" % (start, len(src)))
     except Exception as e:
-        finish("aborted", 2, reason="抓取 500 彩票网失败：" + type(e).__name__ + " " + str(e)[:200], last=last)
-    if len(src) < len(draws) - 5:
-        finish("aborted", 3, reason="抓到 %d 期，比已有的 %d 期少，来源页面可能变了" % (len(src), len(draws)), last=last)
+        reason = "抓取 500 彩票网失败：" + type(e).__name__ + " " + str(e)[:200]
+        if (today_cn() - datetime.date.fromisoformat(last[1])).days <= 4:
+            print("::warning::" + reason + "；手上最新一期还不到 4 天，下个小时再试")
+            finish("fetch_failed", 0, reason=reason, last=last)
+        finish("aborted", 2, reason=reason, last=last)
+    print("500 彩票网返回 %d 期（从 %s 期起）" % (len(src), start))
     for d in draws[-30:]:
         if src.get(d[0]) != d:
             finish("aborted", 3, reason="已有数据和来源对不上：%s 期，已有 %s，来源 %s" % (d[0], d, src.get(d[0])), last=last)

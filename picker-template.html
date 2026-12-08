@@ -250,7 +250,7 @@ input[type="text"]:focus-visible{outline:2px solid var(--blue);outline-offset:1p
   <section id="update">
     <div>
       <h2>补充新开奖</h2>
-      <p class="sub">每周一、三、六开奖后，网站会自动把新开奖更新进来，一般在开奖第二天上午，晚的时候要到第二天晚上；刷新页面就是最新的。现在的数据截至 <span id="last-draw">—</span>。定时任务没跑到的时候，可以在这里手动补充。每行一期：期号、日期、前区 5 个、后区 2 个，用空格分开，例如 <span class="kbd" id="extra-example">26131 2026-11-16 03 11 19 27 34 05 09</span>。手动补充的数据只保存在这台设备的浏览器里。</p>
+      <p class="sub">每周一、三、六开奖后，网站每小时自动查一次新开奖，查到就更新进来，偶尔会晚几个小时；刷新页面就是最新的。现在的数据截至 <span id="last-draw">—</span>。定时任务没跑到的时候，可以在这里手动补充。每行一期：期号、日期、前区 5 个、后区 2 个，用空格分开，例如 <span class="kbd" id="extra-example">26131 2026-11-16 03 11 19 27 34 05 09</span>。手动补充的数据只保存在这台设备的浏览器里。</p>
     </div>
     <textarea id="extra" placeholder="26125 2026-11-02 03 11 19 27 34 05 09"></textarea>
     <div class="row"><button type="button" class="btn primary" id="add">加入并重算</button><button type="button" class="btn" id="reset">清除补充的数据</button><span class="note" id="extra-note"></span></div>

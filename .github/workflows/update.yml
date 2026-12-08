@@ -2,9 +2,9 @@ name: 更新开奖并发布
 
 on:
   schedule:
-    # 北京时间 周一/三/六 22:40、23:40，以及每天早上 8:10 补跑
-    - cron: "40 14,15 * * 1,3,6"
-    - cron: "10 0 * * *"
+    # GitHub 的定时实际要晚好几个小时才跑（这个仓库 12 月初每次晚 6–13 小时，还丢过几次），
+    # 所以每小时排一次：总有一次在开奖后不久跑到。没有新开奖时什么都不提交、不发布。
+    - cron: "23 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TZ: Asia/Shanghai
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,24 +32,37 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - name: 抓新开奖
+        id: fetch
         if: github.event_name != 'push'
         run: python scripts/update.py
+      - name: 要不要发布
+        id: decide
+        run: echo "publish=${{ github.event_name == 'push' || steps.fetch.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
       - name: 生成页面
+        if: steps.decide.outputs.publish == 'true'
         run: python scripts/update.py --build-only
       - name: 提交数据
-        if: github.event_name != 'push'
+        if: steps.fetch.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data index.html
           git diff --cached --quiet || git commit -m "更新开奖数据"
           git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.decide.outputs.publish == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.decide.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - id: deploy
-        uses: actions/deploy-pages@v4
+
+  deploy:
+    needs: update
+    if: needs.update.outputs.publish == 'true'
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
