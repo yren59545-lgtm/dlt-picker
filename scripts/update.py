@@ -1,9 +1,10 @@
 """GitHub Actions 每小时跑一次：抓新开奖，核对后追加进 data/crowd_model_embed.json，并重新生成 index.html。
 
-1. 从 500 彩票网的公开历史表抓最近 60 期左右（每小时都跑，不再每次抓全表）；
+1. 从 500 彩票网的历史页抓最近 30 期（datachart.500.com/dlt/history/history.shtml）；
+   2026-12-20 起不再用 /dlt/history/newinc/history.php —— 该站 robots.txt 写了 Disallow: /*/newinc/。
    连不上或抓到的太少时，手上最新一期还不到 4 天就只记警告、正常退出，下个小时再试；
    超过 4 天还这样才算失败（GitHub 会给账号发邮件）；
-2. 已有数据的最后 30 期和来源逐期核对，对不上就停下，什么都不改；
+2. 已有数据里在来源页上也有的那些期（至少 10 期）逐期核对，对不上就停下，什么都不改；
 3. 新开奖检查期号连续、日期是周一/三/六且不晚于今天（北京时间）、号码范围；
 4. 再去网易彩票核对：号码不一致就停下；网易打不开只记一笔，不算失败；
 5. 只追加开奖号（不重新拟合模型，否则已给出的每期号码会变），重新生成 index.html。
@@ -63,10 +64,9 @@ def finish(status, code=0, **kw):
     sys.exit(code)
 
 
-def fetch_500(start):
+def fetch_500():
     import requests
-    end = "%02d200" % (today_cn().year % 100)
-    r = requests.get("https://datachart.500.com/dlt/history/newinc/history.php", params={"start": start, "end": end}, headers=UA_500, timeout=60)
+    r = requests.get("https://datachart.500.com/dlt/history/history.shtml", headers=UA_500, timeout=60)
     r.raise_for_status()
     text = r.content.decode("gbk", errors="replace")
     rows = {}
@@ -119,21 +119,23 @@ def main():
     emb = json.loads(EMB.read_text(encoding="utf-8"))
     draws = emb["draws"]
     last = draws[-1]
-    start = draws[-60][0]
     try:
-        src = fetch_500(start)
-        if len(src) < 40:
-            raise RuntimeError("从 %s 期起只抓到 %d 期，来源页面可能变了" % (start, len(src)))
+        src = fetch_500()
+        if len(src) < 20:
+            raise RuntimeError("最近 30 期页面只抓到 %d 期，来源页面可能变了" % len(src))
     except Exception as e:
         reason = "抓取 500 彩票网失败：" + type(e).__name__ + " " + str(e)[:200]
         if (today_cn() - datetime.date.fromisoformat(last[1])).days <= 4:
             print("::warning::" + reason + "；手上最新一期还不到 4 天，下个小时再试")
             finish("fetch_failed", 0, reason=reason, last=last)
         finish("aborted", 2, reason=reason, last=last)
-    print("500 彩票网返回 %d 期（从 %s 期起）" % (len(src), start))
-    for d in draws[-30:]:
-        if src.get(d[0]) != d:
-            finish("aborted", 3, reason="已有数据和来源对不上：%s 期，已有 %s，来源 %s" % (d[0], d, src.get(d[0])), last=last)
+    print("500 彩票网返回 %d 期（最近 30 期页）" % len(src))
+    overlap = [d for d in draws[-30:] if d[0] in src]
+    if len(overlap) < 10:
+        finish("aborted", 3, reason="已有数据和来源页面只重叠 %d 期，可能落后太多，需要人工补数" % len(overlap), last=last)
+    for d in overlap:
+        if src[d[0]] != d:
+            finish("aborted", 3, reason="已有数据和来源对不上：%s 期，已有 %s，来源 %s" % (d[0], d, src[d[0]]), last=last)
     new = sorted((r for k, r in src.items() if k > last[0]), key=lambda r: r[0])
     if len(new) > 15:
         finish("aborted", 3, reason="一次多出 %d 期，不正常" % len(new), last=last)
