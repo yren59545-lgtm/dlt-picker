@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-20T16:32:33+08:00",
+ "data": {
+  "last_issue": "26145",
+  "last_date": "2026-12-19",
+  "count": 2963,
+  "fingerprint": "c05fc0a8191f646850784424d321dcb3624b72a82e721da33e1e00beb7bdcc81",
+  "db_updated_at": "2026-12-20T16:30:38+08:00",
+  "last_db_run": {
+   "time": "2026-12-20T16:30:38+08:00",
+   "added": [],
+   "alert": null
+  }
+ },
+ "quality": {
+  "problems": 0,
+  "pending": 121,
+  "status_counts": {
+   "已核对": 2471,
+   "待确认": 121,
+   "已裁决": 371
+  }
+ },
+ "next": {
+  "issue": "26146",
+  "date": "2026-12-21",
+  "weekday": "周一",
+  "draw_time": "21:25",
+  "sales_close": "20:00",
+  "note": "按每周一、三、六推算，以官方公告为准"
+ },
+ "freeze": {
+  "issue": "26146",
+  "state": "已冻结",
+  "at": "2026-12-20T16:32:33+08:00",
+  "hash": "dceda44c3770d1f4d92f5788e4828cdd31439dacd7ee5cd7591dabd7573d28ad"
+ },
+ "last_settled": null,
+ "forward": {
+  "periods": 0,
+  "checkpoint": null
+ },
+ "versions": {
+  "core": "2.0.0",
+  "lab": "2.0.0",
+  "crowd": {
+   "family": "ridge-alt4",
+   "for_next": "crowd-ridge-alt4-2026"
+  },
+  "m14_block": 2900
+ },
+ "alerts": []
+}

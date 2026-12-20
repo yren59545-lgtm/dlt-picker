@@ -1,0 +1,11 @@
+{
+  "name": "dlt-picker",
+  "private": true,
+  "type": "module",
+  "description": "大乐透选号器 V2：v2/app/core.js 是浏览器和 pipeline/js 共用的核心",
+  "scripts": {
+    "test": "node pipeline/js/tests.mjs",
+    "lab": "node pipeline/js/run_lab.mjs",
+    "pipeline": "node pipeline/js/run.mjs"
+  }
+}

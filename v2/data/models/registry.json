@@ -1,0 +1,441 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-20T16:32:33+08:00",
+ "policy": [
+  "Baseline（基准）：M01 纯随机，以及理论概率。所有策略、所有模型都和它比。",
+  "Champion（正式模型）：撞号模型的正式做法，用在少撞号相关的选号上；由事先定好的规则在样本外评估里选出。",
+  "Challenger（挑战者）：备选做法，和正式模型一起逐期做前瞻检验，不用于正式冻结。",
+  "不因为短期中奖或某几期表现好自动替换正式模型；到了 30/100/200/500 期检查点也只是检查，不代表有效。",
+  "换正式模型要人工确认，并在 history 里留记录；回滚 = 把 champion.family 改回旧的那一族。已冻结的记录不受影响（里面记着当时用的版本）。",
+  "撞号模型每年重训一次（新一年的第一期冻结前，用上一年的全部开奖）；M14 每 100 期重训一次；都只用当时以前的数据。"
+ ],
+ "baseline": {
+  "id": "M01",
+  "name": "纯随机基准",
+  "version": "2.0.0"
+ },
+ "champion": {
+  "kind": "撞号模型",
+  "family": "ridge-alt4",
+  "status": "通过（校准斜率 > 0，最冷门四分之一的注数比 95% 区间整体低于 1）",
+  "rule": "对数线性族（Ridge/ElasticNet/Poisson/负二项，含用 4+1 奖级训练的 Ridge）里，样本外'年内 Spearman 平均'最高者；要求校准斜率 > 0 且最冷门四分之一的注数比 95% 区间整体低于 1",
+  "selected_at": "2026-12-20T16:11:57+08:00",
+  "versions": [
+   {
+    "version": "crowd-ridge-alt4-2010",
+    "test_year": 2010,
+    "trained_through": {
+     "issue": "09153",
+     "date": "2009-12-30"
+    },
+    "n_train": 373,
+    "hyper": {
+     "alpha": 100,
+     "stage2_k": 1.75538436
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2011",
+    "test_year": 2011,
+    "trained_through": {
+     "issue": "10153",
+     "date": "2010-12-29"
+    },
+    "n_train": 520,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.34426147
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2012",
+    "test_year": 2012,
+    "trained_through": {
+     "issue": "11154",
+     "date": "2011-12-31"
+    },
+    "n_train": 661,
+    "hyper": {
+     "alpha": 100000,
+     "stage2_k": 125.39814026
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2013",
+    "test_year": 2013,
+    "trained_through": {
+     "issue": "12154",
+     "date": "2012-12-31"
+    },
+    "n_train": 813,
+    "hyper": {
+     "alpha": 100000,
+     "stage2_k": 89.05903467
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2014",
+    "test_year": 2014,
+    "trained_through": {
+     "issue": "13153",
+     "date": "2013-12-30"
+    },
+    "n_train": 965,
+    "hyper": {
+     "alpha": 3162.27766017,
+     "stage2_k": 3.58963656
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2015",
+    "test_year": 2015,
+    "trained_through": {
+     "issue": "14154",
+     "date": "2014-12-31"
+    },
+    "n_train": 1105,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.14866291
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2016",
+    "test_year": 2016,
+    "trained_through": {
+     "issue": "15153",
+     "date": "2015-12-30"
+    },
+    "n_train": 1258,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.14836655
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2017",
+    "test_year": 2017,
+    "trained_through": {
+     "issue": "16154",
+     "date": "2016-12-31"
+    },
+    "n_train": 1395,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.18314354
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2018",
+    "test_year": 2018,
+    "trained_through": {
+     "issue": "17153",
+     "date": "2017-12-30"
+    },
+    "n_train": 1548,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.19685321
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2019",
+    "test_year": 2019,
+    "trained_through": {
+     "issue": "18154",
+     "date": "2018-12-31"
+    },
+    "n_train": 1701,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.19293042
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2020",
+    "test_year": 2020,
+    "trained_through": {
+     "issue": "19150",
+     "date": "2019-12-30"
+    },
+    "n_train": 1851,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.19959942
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2021",
+    "test_year": 2021,
+    "trained_through": {
+     "issue": "20134",
+     "date": "2020-12-30"
+    },
+    "n_train": 1983,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.21239432
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2022",
+    "test_year": 2022,
+    "trained_through": {
+     "issue": "21150",
+     "date": "2021-12-29"
+    },
+    "n_train": 2130,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.21784162
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2023",
+    "test_year": 2023,
+    "trained_through": {
+     "issue": "22150",
+     "date": "2022-12-31"
+    },
+    "n_train": 2270,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.24078033
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2024",
+    "test_year": 2024,
+    "trained_through": {
+     "issue": "23150",
+     "date": "2023-12-30"
+    },
+    "n_train": 2417,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.23715069
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2025",
+    "test_year": 2025,
+    "trained_through": {
+     "issue": "24152",
+     "date": "2024-12-30"
+    },
+    "n_train": 2569,
+    "hyper": {
+     "alpha": 0.1,
+     "stage2_k": 1.24958342
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2026",
+    "test_year": 2026,
+    "trained_through": {
+     "issue": "25150",
+     "date": "2025-12-31"
+    },
+    "n_train": 2719,
+    "hyper": {
+     "alpha": 177.827941,
+     "stage2_k": 1.34704682
+    }
+   },
+   {
+    "version": "crowd-ridge-alt4-2027",
+    "test_year": 2027,
+    "trained_through": {
+     "issue": "26145",
+     "date": "2026-12-19"
+    },
+    "n_train": 2864,
+    "hyper": {
+     "alpha": 1000,
+     "stage2_k": 1.66331147
+    }
+   }
+  ]
+ },
+ "challengers": [
+  {
+   "kind": "撞号模型",
+   "family": "v1-recipe",
+   "note": "旧版做法（Ridge λ=1，7 个形状特征），逐年重训，只用来对比",
+   "versions": [
+    "crowd-v1-recipe-2010",
+    "crowd-v1-recipe-2011",
+    "crowd-v1-recipe-2012",
+    "crowd-v1-recipe-2013",
+    "crowd-v1-recipe-2014",
+    "crowd-v1-recipe-2015",
+    "crowd-v1-recipe-2016",
+    "crowd-v1-recipe-2017",
+    "crowd-v1-recipe-2018",
+    "crowd-v1-recipe-2019",
+    "crowd-v1-recipe-2020",
+    "crowd-v1-recipe-2021",
+    "crowd-v1-recipe-2022",
+    "crowd-v1-recipe-2023",
+    "crowd-v1-recipe-2024",
+    "crowd-v1-recipe-2025",
+    "crowd-v1-recipe-2026",
+    "crowd-v1-recipe-2027"
+   ]
+  },
+  {
+   "kind": "撞号模型",
+   "family": "catboost",
+   "note": "回测里样本外指标最好的树模型；网页里没法逐条复算，暂不上线，只保留离线评估（crowd_eval.json）"
+  }
+ ],
+ "strategies": [
+  {
+   "id": "M01",
+   "name": "纯随机基准",
+   "group": "基准",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M02",
+   "name": "热号策略",
+   "group": "频率",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M03",
+   "name": "冷号策略",
+   "group": "频率",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M04",
+   "name": "冷热对照",
+   "group": "上期推算",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M05",
+   "name": "遗漏策略",
+   "group": "频率",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M06",
+   "name": "留中换错",
+   "group": "上期推算",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M07",
+   "name": "避开上期",
+   "group": "上期推算",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M08",
+   "name": "跟随上期",
+   "group": "上期推算",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M09",
+   "name": "固定守号",
+   "group": "上期推算",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M10",
+   "name": "少撞号策略",
+   "group": "撞号",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M11",
+   "name": "和值结构",
+   "group": "形态",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M12",
+   "name": "分区均衡",
+   "group": "形态",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M13",
+   "name": "历史组合频率",
+   "group": "频率",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M14",
+   "name": "多特征统计模型",
+   "group": "模型",
+   "version": "2.0.0"
+  },
+  {
+   "id": "M15",
+   "name": "多模型集成",
+   "group": "模型",
+   "version": "2.0.0"
+  }
+ ],
+ "m14": {
+  "rule": "逐号逻辑回归，每 100 期用之前的数据重训一次",
+  "current": {
+   "trained_end": 2900,
+   "rows": 2800,
+   "w_front": [
+    -2.005197,
+    0.122212,
+    -0.222334,
+    1.685057,
+    -0.021929,
+    -0.018746,
+    -0.009349,
+    0.012221,
+    -0.034497
+   ],
+   "w_back": [
+    -1.764716,
+    0.069586,
+    0.074169,
+    0.663445,
+    0.238607,
+    -0.00073,
+    -0.099553,
+    0.06004,
+    -0.014044
+   ]
+  }
+ },
+ "monitoring": {
+  "checkpoints": [
+   {
+    "n": 30,
+    "name": "初步检查"
+   },
+   {
+    "n": 100,
+    "name": "稳定性检查"
+   },
+   {
+    "n": 200,
+    "name": "长期检查"
+   },
+   {
+    "n": 500,
+    "name": "进一步验证"
+   }
+  ],
+  "crowd_degrade_rule": "前瞻 Spearman 的 95% 上限低于回测值 → 报警"
+ },
+ "history": [
+  {
+   "at": "2026-12-20T16:32:33+08:00",
+   "event": "V2 首次登记",
+   "detail": "正式撞号模型 ridge-alt4（通过（校准斜率 > 0，最冷门四分之一的注数比 95% 区间整体低于 1））"
+  }
+ ]
+}

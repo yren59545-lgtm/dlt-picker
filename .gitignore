@@ -1,2 +1,6 @@
 __pycache__/
 *.tmp
+.pytest_cache/
+node_modules/
+# 原始下载的快照只留在本机（数据库里记了网址、时间和 SHA-256），不进仓库
+pipeline/cache/

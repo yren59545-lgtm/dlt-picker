@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EMB = ROOT / "data" / "crowd_model_embed.json"
 TPL = ROOT / "picker-template.html"
-OUT = ROOT / "index.html"
+OUT = ROOT / "v1" / "index.html"  # 新版上线后旧版页面放在 /v1/，原网址进新版
 LOG = ROOT / "data" / "update.log"
 CN = datetime.timezone(datetime.timedelta(hours=8))
 LANG = {"Accept-Language": "zh-CN,zh;q=0.9"}
@@ -47,6 +47,7 @@ def build():
            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
            '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)} img{max-width:100%} [hidden]{display:none!important}</style>\n'
            + "\n".join(lines[:4]) + "\n</head>\n<body>\n" + "\n".join(lines[4:]) + "\n</body>\n</html>\n")
+    OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(doc, encoding="utf-8", newline="\n")
 
 

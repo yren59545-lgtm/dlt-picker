@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-20T16:32:33+08:00",
+ "frozen": [
+  {
+   "issue": "26146",
+   "expected_date": "2026-12-21",
+   "frozen_at": "2026-12-20T16:32:33+08:00",
+   "hash": "dceda44c3770d1f4d92f5788e4828cdd31439dacd7ee5cd7591dabd7573d28ad",
+   "runner": "本机",
+   "crowd": "crowd-ridge-alt4-2026",
+   "settle": "等待开奖",
+   "report": false
+  }
+ ],
+ "missed": []
+}

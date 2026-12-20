@@ -3,7 +3,7 @@ name: 更新开奖并发布
 on:
   schedule:
     # GitHub 的定时实际要晚好几个小时才跑（这个仓库 12 月初每次晚 6–13 小时，还丢过几次），
-    # 所以每小时排一次：总有一次在开奖后不久跑到。没有新开奖时什么都不提交、不发布。
+    # 所以每小时排一次：总有一次在开奖后不久跑到。没有任何变化时什么都不提交、不发布。
     - cron: "23 * * * *"
   workflow_dispatch:
   push:
@@ -14,6 +14,7 @@ permissions:
   pages: write
   id-token: write
 
+# 同一时间只跑一个（后来的排队等，不取消正在跑的），防止重复冻结、重复提交
 concurrency:
   group: update
   cancel-in-progress: false
@@ -30,23 +31,53 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
-      - name: 抓新开奖
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install requests numpy scipy
+
+      # ---- 旧版页面（v1/index.html）：抓新开奖
+      - name: 旧版：抓新开奖
         id: fetch
         if: github.event_name != 'push'
         run: python scripts/update.py
+
+      # ---- 新版（v2）：数据库 → 撞号模型年度重训 → 回测 → 冻结 / 结算 / 复盘
+      # 每一步失败都不影响旧版；失败会写进 v2/data/runs.jsonl 和 status.json，并让本次运行标红（GitHub 会发邮件）
+      - name: 新版：开奖数据库增量更新（多来源核对）
+        id: v2db
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python pipeline/py/update_db.py
+      - name: 新版：撞号模型年度重训检查
+        id: v2crowd
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python pipeline/py/crowd_retrain.py --check
+      - name: 新版：有新开奖时重跑历史回测
+        id: v2lab
+        if: github.event_name != 'push' && (steps.v2db.outputs.changed == 'true' || steps.v2crowd.outputs.changed == 'true')
+        continue-on-error: true
+        run: node pipeline/js/run_lab.mjs
+      - name: 新版：冻结下一期、结算、复盘
+        id: v2run
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: node pipeline/js/run.mjs
+
       - name: 要不要发布
         id: decide
-        run: echo "publish=${{ github.event_name == 'push' || steps.fetch.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
-      - name: 生成页面
+        run: |
+          echo "publish=${{ github.event_name == 'push' || steps.fetch.outputs.changed == 'true' || steps.v2db.outputs.changed == 'true' || steps.v2crowd.outputs.changed == 'true' || steps.v2run.outputs.changed == 'true' }}" >> "$GITHUB_OUTPUT"
+      - name: 生成旧版页面
         if: steps.decide.outputs.publish == 'true'
         run: python scripts/update.py --build-only
       - name: 提交数据
-        if: steps.fetch.outputs.changed == 'true'
+        if: steps.decide.outputs.publish == 'true' && github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data index.html
+          git add data v1 v2/data
           git diff --cached --quiet || git commit -m "更新开奖数据"
           git push
       - if: steps.decide.outputs.publish == 'true'
@@ -55,10 +86,16 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # 新版任何一步出错：数据照常提交、页面照常发布，最后让这次运行显示失败，提醒去看
+      - name: 新版步骤有没有出错
+        if: steps.v2db.outcome == 'failure' || steps.v2crowd.outcome == 'failure' || steps.v2lab.outcome == 'failure' || steps.v2run.outcome == 'failure'
+        run: |
+          echo "新版步骤出错：数据库 ${{ steps.v2db.outcome }}，撞号模型 ${{ steps.v2crowd.outcome }}，回测 ${{ steps.v2lab.outcome }}，冻结结算 ${{ steps.v2run.outcome }}"
+          exit 1
 
   deploy:
     needs: update
-    if: needs.update.outputs.publish == 'true'
+    if: always() && needs.update.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

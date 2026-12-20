@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-20T16:32:33+08:00",
+ "kind": "真实开奖前冻结记录的成绩（模拟金额）",
+ "periods": 0,
+ "issues": [],
+ "checkpoint": {
+  "reached": null,
+  "next": [
+   30,
+   "初步检查"
+  ],
+  "all": [
+   {
+    "n": 30,
+    "name": "初步检查",
+    "reached": false
+   },
+   {
+    "n": 100,
+    "name": "稳定性检查",
+    "reached": false
+   },
+   {
+    "n": 200,
+    "name": "长期检查",
+    "reached": false
+   },
+   {
+    "n": 500,
+    "name": "进一步验证",
+    "reached": false
+   }
+  ],
+  "note": "到了检查点只说明样本够看一看，不代表有效；所有策略和纯随机基准比，同时做多重检验校正"
+ },
+ "strategies": [],
+ "holm": null,
+ "crowd": {
+  "n": 0,
+  "rows": [],
+  "backtest_spearman": 0.330164,
+  "note": "撞号模型的前瞻检验：开奖前冻结的模型版本，给开出来的那注号打分，和真实的二等奖注数比（间接估计，不是购买人数）",
+  "status": "样本不足（0 期，至少 10 期才算相关系数）"
+ }
+}

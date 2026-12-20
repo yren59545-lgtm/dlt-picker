@@ -1,0 +1,2 @@
+{"time": "2026-12-20T16:30:38+08:00", "step": "update_db", "last_before": "26145", "src500": {"ok": true, "rows": 30}, "added": [], "fetches": [], "last_after": "26145", "fingerprint": "c05fc0a8191f646850784424d321dcb3624b72a82e721da33e1e00beb7bdcc81", "changed": true}
+{"time":"2026-12-20T16:32:33+08:00","step":"run","changes":["冻结 26146（30 组）","更新前瞻成绩","更新冻结索引","更新模型登记","更新系统状态"],"alerts":[],"next":"26146","freeze":"已冻结"}
