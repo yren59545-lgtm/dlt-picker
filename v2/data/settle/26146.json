@@ -1,0 +1,1509 @@
+{
+ "schema": 1,
+ "kind": "开奖前冻结记录的结算（模拟金额）",
+ "issue": "26146",
+ "frozen_hash": "dceda44c3770d1f4d92f5788e4828cdd31439dacd7ee5cd7591dabd7573d28ad",
+ "draw": {
+  "date": "2026-12-21",
+  "f": [
+   2,
+   11,
+   15,
+   21,
+   25
+  ],
+  "b": [
+   2,
+   12
+  ],
+  "era": "E2026",
+  "level": "高档",
+  "tiers": [
+   [
+    17,
+    5154639
+   ],
+   [
+    126,
+    52649
+   ],
+   [
+    3073,
+    6666
+   ],
+   [
+    23720,
+    380
+   ],
+   [
+    95171,
+    200
+   ],
+   [
+    943344,
+    18
+   ],
+   [
+    8586240,
+    7
+   ]
+  ],
+  "tiers_status": "一致"
+ },
+ "prize_status": "已公布",
+ "theory": {
+  "front_mean": 0.714286,
+  "back_mean": {
+   "5+3": 0.5,
+   "5+2": 0.333333
+  },
+  "expect": {
+   "5+3": {
+    "mean": 3.10495,
+    "pAny": 0.109852
+   },
+   "5+2": {
+    "mean": 1.034983,
+    "pAny": 0.066705
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "M01",
+   "name": "纯随机基准",
+   "play": "5+3",
+   "f": [
+    7,
+    9,
+    13,
+    26,
+    27
+   ],
+   "b": [
+    4,
+    6,
+    7
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      4,
+      6
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      4,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      6,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M01",
+   "name": "纯随机基准",
+   "play": "5+2",
+   "f": [
+    3,
+    9,
+    28,
+    32,
+    35
+   ],
+   "b": [
+    1,
+    7
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      1,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "name": "热号策略",
+   "play": "5+3",
+   "f": [
+    1,
+    13,
+    17,
+    24,
+    25
+   ],
+   "b": [
+    6,
+    9,
+    12
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    25
+   ],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      6,
+      9
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      6,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      9,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "name": "热号策略",
+   "play": "5+2",
+   "f": [
+    1,
+    13,
+    17,
+    24,
+    25
+   ],
+   "b": [
+    6,
+    12
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    25
+   ],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      6,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "name": "冷号策略",
+   "play": "5+3",
+   "f": [
+    7,
+    15,
+    16,
+    30,
+    33
+   ],
+   "b": [
+    5,
+    7,
+    11
+   ],
+   "fh": 1,
+   "bh": 0,
+   "hitF": [
+    15
+   ],
+   "hitB": [],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      5,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      5,
+      11
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      7,
+      11
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "name": "冷号策略",
+   "play": "5+2",
+   "f": [
+    7,
+    15,
+    16,
+    30,
+    33
+   ],
+   "b": [
+    5,
+    11
+   ],
+   "fh": 1,
+   "bh": 0,
+   "hitF": [
+    15
+   ],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      5,
+      11
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "name": "冷热对照",
+   "play": "5+3",
+   "f": [
+    11,
+    13,
+    16,
+    18,
+    29
+   ],
+   "b": [
+    2,
+    5,
+    10
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    11
+   ],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      5
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      10
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      5,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "name": "冷热对照",
+   "play": "5+2",
+   "f": [
+    2,
+    12,
+    13,
+    29,
+    33
+   ],
+   "b": [
+    1,
+    5
+   ],
+   "fh": 1,
+   "bh": 0,
+   "hitF": [
+    2
+   ],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      1,
+      5
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M05",
+   "name": "遗漏策略",
+   "play": "5+3",
+   "f": [
+    7,
+    9,
+    14,
+    22,
+    30
+   ],
+   "b": [
+    2,
+    4,
+    7
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      4
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      4,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M05",
+   "name": "遗漏策略",
+   "play": "5+2",
+   "f": [
+    7,
+    9,
+    14,
+    22,
+    30
+   ],
+   "b": [
+    2,
+    7
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M06",
+   "name": "留中换错",
+   "play": "5+3",
+   "f": [
+    11,
+    19,
+    22,
+    25,
+    33
+   ],
+   "b": [
+    1,
+    2,
+    10
+   ],
+   "fh": 2,
+   "bh": 1,
+   "hitF": [
+    11,
+    25
+   ],
+   "hitB": [
+    2
+   ],
+   "prize": 14,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      1,
+      2
+     ],
+     "bh": 1,
+     "tier": "七等奖",
+     "amount": 7,
+     "known": true
+    },
+    {
+     "b": [
+      1,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      10
+     ],
+     "bh": 1,
+     "tier": "七等奖",
+     "amount": 7,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M06",
+   "name": "留中换错",
+   "play": "5+2",
+   "f": [
+    9,
+    14,
+    16,
+    29,
+    34
+   ],
+   "b": [
+    1,
+    12
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      1,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M07",
+   "name": "避开上期",
+   "play": "5+3",
+   "f": [
+    2,
+    8,
+    10,
+    21,
+    24
+   ],
+   "b": [
+    2,
+    7,
+    12
+   ],
+   "fh": 2,
+   "bh": 2,
+   "hitF": [
+    2,
+    21
+   ],
+   "hitB": [
+    2,
+    12
+   ],
+   "prize": 32,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": "七等奖",
+     "amount": 7,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      12
+     ],
+     "bh": 2,
+     "tier": "六等奖",
+     "amount": 18,
+     "known": true
+    },
+    {
+     "b": [
+      7,
+      12
+     ],
+     "bh": 1,
+     "tier": "七等奖",
+     "amount": 7,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M07",
+   "name": "避开上期",
+   "play": "5+2",
+   "f": [
+    3,
+    22,
+    26,
+    30,
+    35
+   ],
+   "b": [
+    11,
+    12
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      11,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M08",
+   "name": "跟随上期",
+   "play": "5+3",
+   "f": [
+    7,
+    16,
+    18,
+    24,
+    25
+   ],
+   "b": [
+    1,
+    4,
+    12
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    25
+   ],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      1,
+      4
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      1,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      4,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M08",
+   "name": "跟随上期",
+   "play": "5+2",
+   "f": [
+    6,
+    16,
+    25,
+    26,
+    35
+   ],
+   "b": [
+    9,
+    10
+   ],
+   "fh": 1,
+   "bh": 0,
+   "hitF": [
+    25
+   ],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      9,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M09",
+   "name": "固定守号",
+   "play": "5+3",
+   "f": [
+    12,
+    16,
+    21,
+    27,
+    29
+   ],
+   "b": [
+    2,
+    7,
+    10
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    21
+   ],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      10
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      7,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M09",
+   "name": "固定守号",
+   "play": "5+2",
+   "f": [
+    5,
+    12,
+    13,
+    21,
+    22
+   ],
+   "b": [
+    2,
+    10
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    21
+   ],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      10
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "name": "少撞号策略",
+   "play": "5+3",
+   "f": [
+    1,
+    22,
+    25,
+    30,
+    35
+   ],
+   "b": [
+    3,
+    4,
+    10
+   ],
+   "fh": 1,
+   "bh": 0,
+   "hitF": [
+    25
+   ],
+   "hitB": [],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      3,
+      4
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      3,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      4,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "name": "少撞号策略",
+   "play": "5+2",
+   "f": [
+    1,
+    3,
+    17,
+    25,
+    35
+   ],
+   "b": [
+    2,
+    7
+   ],
+   "fh": 1,
+   "bh": 1,
+   "hitF": [
+    25
+   ],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "name": "和值结构",
+   "play": "5+3",
+   "f": [
+    8,
+    16,
+    20,
+    24,
+    28
+   ],
+   "b": [
+    2,
+    3,
+    12
+   ],
+   "fh": 0,
+   "bh": 2,
+   "hitF": [],
+   "hitB": [
+    2,
+    12
+   ],
+   "prize": 7,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      3
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      12
+     ],
+     "bh": 2,
+     "tier": "七等奖",
+     "amount": 7,
+     "known": true
+    },
+    {
+     "b": [
+      3,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "name": "和值结构",
+   "play": "5+2",
+   "f": [
+    7,
+    14,
+    18,
+    20,
+    34
+   ],
+   "b": [
+    4,
+    8
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      4,
+      8
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "name": "分区均衡",
+   "play": "5+3",
+   "f": [
+    7,
+    12,
+    19,
+    30,
+    35
+   ],
+   "b": [
+    3,
+    6,
+    7
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      3,
+      6
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      3,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      6,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "name": "分区均衡",
+   "play": "5+2",
+   "f": [
+    5,
+    9,
+    17,
+    31,
+    32
+   ],
+   "b": [
+    6,
+    12
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    12
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      6,
+      12
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M13",
+   "name": "历史组合频率",
+   "play": "5+3",
+   "f": [
+    29,
+    30,
+    32,
+    33,
+    35
+   ],
+   "b": [
+    3,
+    4,
+    10
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      3,
+      4
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      3,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      4,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M13",
+   "name": "历史组合频率",
+   "play": "5+2",
+   "f": [
+    29,
+    30,
+    32,
+    33,
+    35
+   ],
+   "b": [
+    3,
+    10
+   ],
+   "fh": 0,
+   "bh": 0,
+   "hitF": [],
+   "hitB": [],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      3,
+      10
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M14",
+   "name": "多特征统计模型",
+   "play": "5+3",
+   "f": [
+    10,
+    12,
+    14,
+    17,
+    26
+   ],
+   "b": [
+    2,
+    7,
+    9
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      9
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      7,
+      9
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M14",
+   "name": "多特征统计模型",
+   "play": "5+2",
+   "f": [
+    10,
+    12,
+    14,
+    17,
+    26
+   ],
+   "b": [
+    2,
+    9
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      9
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M15",
+   "name": "多模型集成",
+   "play": "5+3",
+   "f": [
+    10,
+    14,
+    20,
+    22,
+    33
+   ],
+   "b": [
+    2,
+    5,
+    7
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 6,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      5
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    },
+    {
+     "b": [
+      5,
+      7
+     ],
+     "bh": 0,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  },
+  {
+   "id": "M15",
+   "name": "多模型集成",
+   "play": "5+2",
+   "f": [
+    10,
+    14,
+    20,
+    22,
+    33
+   ],
+   "b": [
+    2,
+    7
+   ],
+   "fh": 0,
+   "bh": 1,
+   "hitF": [],
+   "hitB": [
+    2
+   ],
+   "prize": 0,
+   "cost": 2,
+   "unknown": false,
+   "bets": [
+    {
+     "b": [
+      2,
+      7
+     ],
+     "bh": 1,
+     "tier": null,
+     "amount": 0,
+     "known": true
+    }
+   ]
+  }
+ ],
+ "settled_at": "2026-12-22T03:10:17+08:00"
+}

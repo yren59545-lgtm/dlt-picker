@@ -1,2 +1,4 @@
 {"time": "2026-12-20T16:30:38+08:00", "step": "update_db", "last_before": "26145", "src500": {"ok": true, "rows": 30}, "added": [], "fetches": [], "last_after": "26145", "fingerprint": "c05fc0a8191f646850784424d321dcb3624b72a82e721da33e1e00beb7bdcc81", "changed": true}
 {"time":"2026-12-20T16:32:33+08:00","step":"run","changes":["冻结 26146（30 组）","更新前瞻成绩","更新冻结索引","更新模型登记","更新系统状态"],"alerts":[],"next":"26146","freeze":"已冻结"}
+{"time": "2026-12-22T03:09:25+08:00", "step": "update_db", "last_before": "26145", "src500": {"ok": true, "rows": 30}, "added": ["26146"], "fetches": [{"src": "163", "issue": "26146", "ok": true}, {"src": "17500", "issue": "26146", "ok": true}], "last_after": "26146", "fingerprint": "055789c7b620847d0b98b988f70753bdc531a7f0f0ff0d2c2ae55f5ddd767bea", "changed": true}
+{"time":"2026-12-22T03:10:17+08:00","step":"run","changes":["结算 26146（已公布）","复盘 26146","冻结 26147（30 组）","更新前瞻成绩","更新冻结索引","更新系统状态"],"alerts":[],"next":"26147","freeze":"已冻结"}
