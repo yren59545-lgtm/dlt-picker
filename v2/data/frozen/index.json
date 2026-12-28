@@ -1,7 +1,17 @@
 {
  "schema": 1,
- "generated_at": "2026-12-27T02:14:28+08:00",
+ "generated_at": "2026-12-29T03:12:41+08:00",
  "frozen": [
+  {
+   "issue": "26150",
+   "expected_date": "2026-12-30",
+   "frozen_at": "2026-12-29T03:12:41+08:00",
+   "hash": "12f43b4eb5869f5eabc1fe59bd7a87890aac7beb7a60724a4dbb5bd475cd8a71",
+   "runner": "GitHub Actions",
+   "crowd": "crowd-ridge-alt4-2026",
+   "settle": "等待开奖",
+   "report": false
+  },
   {
    "issue": "26149",
    "expected_date": "2026-12-28",
@@ -9,8 +19,8 @@
    "hash": "33619f5ce3c680db0111fdd1af53040ddc04d8e91ea2591373d2eaf6b1b0fa26",
    "runner": "GitHub Actions",
    "crowd": "crowd-ridge-alt4-2026",
-   "settle": "等待开奖",
-   "report": false
+   "settle": "已公布",
+   "report": true
   },
   {
    "issue": "26148",

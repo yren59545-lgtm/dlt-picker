@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated_at": "2026-12-27T02:14:28+08:00",
+ "generated_at": "2026-12-29T03:12:41+08:00",
  "data": {
-  "last_issue": "26148",
-  "last_date": "2026-12-26",
-  "count": 2966,
-  "fingerprint": "55cdd14647b1ec030f8056c5906d96aacb0d3a9a732727f1a8c4f982ad1889f8",
-  "db_updated_at": "2026-12-27T02:13:49+08:00",
+  "last_issue": "26149",
+  "last_date": "2026-12-28",
+  "count": 2967,
+  "fingerprint": "83bf01ccd0388e862d0306c697679503f2f573f2bd3f47cec3fded3438c04948",
+  "db_updated_at": "2026-12-29T03:11:48+08:00",
   "last_db_run": {
-   "time": "2026-12-27T02:13:49+08:00",
+   "time": "2026-12-29T03:11:48+08:00",
    "added": [
-    "26148"
+    "26149"
    ],
    "alert": null
   }
@@ -19,28 +19,28 @@
   "problems": 0,
   "pending": 121,
   "status_counts": {
-   "已核对": 2474,
+   "已核对": 2475,
    "待确认": 121,
    "已裁决": 371
   }
  },
  "next": {
-  "issue": "26149",
-  "date": "2026-12-28",
-  "weekday": "周一",
+  "issue": "26150",
+  "date": "2026-12-30",
+  "weekday": "周三",
   "draw_time": "21:25",
   "sales_close": "20:00",
   "note": "按每周一、三、六推算，以官方公告为准"
  },
  "freeze": {
-  "issue": "26149",
+  "issue": "26150",
   "state": "已冻结",
-  "at": "2026-12-27T02:14:28+08:00",
-  "hash": "33619f5ce3c680db0111fdd1af53040ddc04d8e91ea2591373d2eaf6b1b0fa26"
+  "at": "2026-12-29T03:12:41+08:00",
+  "hash": "12f43b4eb5869f5eabc1fe59bd7a87890aac7beb7a60724a4dbb5bd475cd8a71"
  },
- "last_settled": "26148",
+ "last_settled": "26149",
  "forward": {
-  "periods": 3,
+  "periods": 4,
   "checkpoint": null
  },
  "versions": {
