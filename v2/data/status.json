@@ -1,16 +1,16 @@
 {
  "schema": 1,
- "generated_at": "2026-12-29T03:12:41+08:00",
+ "generated_at": "2026-12-31T00:17:07+08:00",
  "data": {
-  "last_issue": "26149",
-  "last_date": "2026-12-28",
-  "count": 2967,
-  "fingerprint": "83bf01ccd0388e862d0306c697679503f2f573f2bd3f47cec3fded3438c04948",
-  "db_updated_at": "2026-12-29T03:11:48+08:00",
+  "last_issue": "26150",
+  "last_date": "2026-12-30",
+  "count": 2968,
+  "fingerprint": "474a0fd552c9ce489248f01239028405d48addbf853cd7b0bc14c20310686414",
+  "db_updated_at": "2026-12-31T00:16:11+08:00",
   "last_db_run": {
-   "time": "2026-12-29T03:11:48+08:00",
+   "time": "2026-12-31T00:16:11+08:00",
    "added": [
-    "26149"
+    "26150"
    ],
    "alert": null
   }
@@ -21,26 +21,26 @@
   "status_counts": {
    "已核对": 2475,
    "待确认": 121,
-   "已裁决": 371
+   "已裁决": 372
   }
  },
  "next": {
-  "issue": "26150",
-  "date": "2026-12-30",
-  "weekday": "周三",
+  "issue": "27001",
+  "date": "2027-01-02",
+  "weekday": "周六",
   "draw_time": "21:25",
   "sales_close": "20:00",
   "note": "按每周一、三、六推算，以官方公告为准"
  },
  "freeze": {
-  "issue": "26150",
+  "issue": "27001",
   "state": "已冻结",
-  "at": "2026-12-29T03:12:41+08:00",
-  "hash": "12f43b4eb5869f5eabc1fe59bd7a87890aac7beb7a60724a4dbb5bd475cd8a71"
+  "at": "2026-12-31T00:17:07+08:00",
+  "hash": "1768d631dcbaf93a17ed91e912433297be33aecaa2fcfa81f6afbe12e06c4527"
  },
- "last_settled": "26149",
+ "last_settled": "26150",
  "forward": {
-  "periods": 4,
+  "periods": 5,
   "checkpoint": null
  },
  "versions": {
@@ -48,7 +48,7 @@
   "lab": "2.0.0",
   "crowd": {
    "family": "ridge-alt4",
-   "for_next": "crowd-ridge-alt4-2026"
+   "for_next": "crowd-ridge-alt4-2027"
   },
   "m14_block": 2900
  },
